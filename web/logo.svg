@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0.12" y1="0" x2="0.88" y2="1">
+      <stop offset="0" stop-color="#0a0f24"/>
+      <stop offset="0.46" stop-color="#111033"/>
+      <stop offset="0.78" stop-color="#1d0f42"/>
+      <stop offset="1" stop-color="#2e1257"/>
+    </linearGradient>
+    <radialGradient id="aurora" cx="0.5" cy="0.48" r="0.62">
+      <stop offset="0" stop-color="#7460ff" stop-opacity="0.5"/>
+      <stop offset="0.52" stop-color="#6a55f5" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#6a55f5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="poolCyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38e0ff" stop-opacity="0.9"/>
+      <stop offset="0.42" stop-color="#1fb4ff" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#1fb4ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="poolPink" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff5cc0" stop-opacity="0.9"/>
+      <stop offset="0.42" stop-color="#ee3f9f" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#ee3f9f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="poolAmber" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffc93d" stop-opacity="0.92"/>
+      <stop offset="0.42" stop-color="#ff9f1c" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ff9f1c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.48" r="0.72">
+      <stop offset="0.55" stop-color="#03040c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#03040c" stop-opacity="0.58"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="0.16" y1="0.1" x2="0.84" y2="0.92">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#f4f8ff"/>
+      <stop offset="0.55" stop-color="#dfe6ff"/>
+      <stop offset="0.78" stop-color="#f6d9ff"/>
+      <stop offset="1" stop-color="#ffd7bd"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7ff0ff" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#a78bfa" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ff7ac8" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="0.75" stop-color="#ffd9f2" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ffe2b8" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.65" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.32" stop-color="#cab9ff" stop-opacity="0.16"/>
+      <stop offset="0.72" stop-color="#b07bff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#ff9ad5" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0.12" y1="0.1" x2="0.88" y2="0.92">
+      <stop offset="0" stop-color="#8bf0ff" stop-opacity="0.9"/>
+      <stop offset="0.36" stop-color="#a78bfa" stop-opacity="0.65"/>
+      <stop offset="0.68" stop-color="#ff8ad4" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffd36a" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="tileClip">
+      <rect width="1024" height="1024" rx="232"/>
+    </clipPath>
+    <clipPath id="prismClip">
+      <path d="M403.9 277.5 Q354 248 354 306 L354 718 Q354 776 403.9 746.5 L750.1 541.5 Q800 512 750.1 482.5 Z"/>
+    </clipPath>
+    <filter id="blur32" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="blur14" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.55"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#tileClip)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect width="1024" height="1024" fill="url(#aurora)"/>
+
+    <!-- Refracted light pools: cyan / pink / amber trinity -->
+    <circle cx="478" cy="256" r="305" fill="url(#poolCyan)" style="mix-blend-mode:screen"/>
+    <circle cx="708" cy="690" r="305" fill="url(#poolPink)" style="mix-blend-mode:screen"/>
+    <circle cx="318" cy="690" r="305" fill="url(#poolAmber)" style="mix-blend-mode:screen"/>
+
+    <!-- Aperture ring: three arcs with gaps at the prism tips -->
+    <circle cx="512" cy="512" r="372" fill="none" stroke="url(#ring)" stroke-width="6" stroke-linecap="round"
+            pathLength="360" stroke-dasharray="82 38" transform="rotate(19 512 512)" opacity="0.7"/>
+
+    <rect width="1024" height="1024" fill="url(#vignette)"/>
+
+    <!-- Refracted halo and glass slab depth -->
+    <path transform="translate(24,32)" d="M403.9 277.5 Q354 248 354 306 L354 718 Q354 776 403.9 746.5 L750.1 541.5 Q800 512 750.1 482.5 Z" fill="url(#edge)" opacity="0.75" filter="url(#blur14)"/>
+    <path transform="translate(16,22)" d="M403.9 277.5 Q354 248 354 306 L354 718 Q354 776 403.9 746.5 L750.1 541.5 Q800 512 750.1 482.5 Z" fill="#3b1d78" opacity="0.72"/>
+    <path transform="translate(16,22)" d="M403.9 277.5 Q354 248 354 306 L354 718 Q354 776 403.9 746.5 L750.1 541.5 Q800 512 750.1 482.5 Z" fill="none" stroke="#ffb7e6" stroke-width="5" opacity="0.5"/>
+
+    <!-- Diffuse light bloom behind the prism -->
+    <path transform="translate(-10,-12) scale(1.04)" d="M403.9 277.5 Q354 248 354 306 L354 718 Q354 776 403.9 746.5 L750.1 541.5 Q800 512 750.1 482.5 Z" fill="#c4b5fd" opacity="0.42" filter="url(#blur32)"/>
+
+    <!-- Prism / play body -->
+    <path d="M403.9 277.5 Q354 248 354 306 L354 718 Q354 776 403.9 746.5 L750.1 541.5 Q800 512 750.1 482.5 Z" fill="url(#prism)"/>
+
+    <!-- Glass facets, chromatic edge pooling and sheen -->
+    <g clip-path="url(#prismClip)">
+      <ellipse cx="344" cy="372" rx="185" ry="245" fill="#7fe6ff" opacity="0.58" filter="url(#blur32)"/>
+      <ellipse cx="388" cy="756" rx="190" ry="150" fill="#ffc66d" opacity="0.6" filter="url(#blur32)"/>
+      <ellipse cx="796" cy="512" rx="185" ry="225" fill="#ff8fd4" opacity="0.6" filter="url(#blur32)"/>
+      <path d="M340 552 L790 512 L430 820 L300 820 Z" fill="#b4c4ff" opacity="0.17"/>
+      <path d="M250 420 L620 170 L770 205 L310 520 Z" fill="url(#sheen)" filter="url(#blur14)"/>
+      <path d="M430 800 L806 566 L806 512 L354 512 Z" fill="#ff9bd8" opacity="0.12" filter="url(#blur14)"/>
+    </g>
+
+    <!-- Beveled glass edge -->
+    <path d="M403.9 277.5 Q354 248 354 306 L354 718 Q354 776 403.9 746.5 L750.1 541.5 Q800 512 750.1 482.5 Z" fill="none" stroke="url(#bevel)" stroke-width="12"/>
+
+    <!-- Crisp specular glint -->
+    <path d="M392 292 L456 300" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+    <circle cx="746" cy="512" r="7" fill="#ffffff" opacity="0.92"/>
+
+    <!-- Top-left glass reflection on the tile -->
+    <ellipse cx="252" cy="120" rx="430" ry="180" fill="#ffffff" opacity="0.055" filter="url(#blur32)"/>
+
+    <!-- Film grain -->
+    <rect width="1024" height="1024" filter="url(#grain)" opacity="0.055" style="mix-blend-mode:overlay"/>
+
+    <!-- Inner edge shadow for depth -->
+    <rect x="4" y="4" width="1016" height="1016" rx="230" fill="none" stroke="#04050c" stroke-opacity="0.55" stroke-width="18"/>
+  </g>
+  <rect x="7" y="7" width="1010" height="1010" rx="228" fill="none" stroke="url(#rim)" stroke-width="10"/>
+</svg>

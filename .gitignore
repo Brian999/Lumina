@@ -1,0 +1,26 @@
+# Build output
+bin/
+dist/
+*.exe
+!assets/*.exe
+installer/rsrc.syso
+
+# Tooling / runtime state
+.playwright-mcp/
+.translate-cache.json
+*.log
+*.tmp
+opencode-session.json
+
+# Local scratch / knowledge-base state
+/creepage 220V/
+
+# Large media samples (optional; keep small ones if needed)
+testdata/Videos/xpc_2160p.mp4
+testdata/Videos/xpc_720p.mp4
+
+# OS/editor
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

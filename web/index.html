@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<link rel="icon" type="image/svg+xml" href="/logo.svg" />
+<title>Lumina</title>
+<link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+<div id="app" class="app">
+
+  <!-- ===== Title bar ===== -->
+  <header class="titlebar" style="--wails-draggable:drag">
+    <div class="traffic" style="--wails-draggable:no-drag">
+      <button class="tl tl-close" id="btnClose" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button>
+      <button class="tl tl-min" id="btnMin" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M2.5 5h5"/></svg></button>
+      <button class="tl tl-max" id="btnMax" aria-label="Zoom"><svg viewBox="0 0 10 10"><path d="M2.6 5.4L5.4 2.6M2.8 2.8h2.4M2.8 2.8v2.4M7.4 4.6L4.6 7.4M7.2 7.2H4.8M7.2 7.2V4.8"/></svg></button>
+    </div>
+    <div class="titlebar-center"><span id="tbTitle">Lumina</span></div>
+    <div class="titlebar-right" style="--wails-draggable:no-drag">
+      <button class="icon-btn ghost" id="btnLang" data-i18n-title="settings.language">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.7 5.2 3.7 8.5s-1.3 6.2-3.7 8.5c-2.4-2.3-3.7-5.2-3.7-8.5S9.6 5.8 12 3.5z"/></svg>
+      </button>
+
+      <button class="icon-btn ghost" id="btnUrlTop" data-i18n-title="openUrl">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.23"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07l1.42-1.42"/></svg>
+      </button>
+      <button class="icon-btn ghost" id="btnSettingsTop" data-i18n-title="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.5H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Main area ===== -->
+  <div class="body" id="body">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><img class="brand-logo" src="/logo.svg" alt="" /><span class="brand-name">Lumina</span></div>
+      <div class="sidebar-scroll">
+        <div class="side-section" id="navLibrary"></div>
+        <div class="side-section">
+          <div class="side-heading">
+            <span data-i18n="nav.playlists">Playlists</span>
+            <button class="mini-btn" id="btnNewPlaylist" data-i18n-title="newPlaylist">+</button>
+          </div>
+          <div id="navPlaylists"></div>
+        </div>
+      </div>
+      <div class="side-foot">
+        <button class="side-item" id="btnOpenFile">
+          <span class="si-icon" data-icon="file"></span><span data-i18n="common.openFile">Open file</span>
+        </button>
+        <button class="side-item" id="btnAddFolder">
+          <span class="si-icon" data-icon="folder-plus"></span><span data-i18n="nav.addFolder">Add folder</span>
+        </button>
+        <button class="side-item" id="btnSettings">
+          <span class="si-icon" data-icon="settings"></span><span data-i18n="nav.settings">Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="main-head">
+        <div class="head-left">
+          <button class="icon-btn nav-back hidden" id="btnBack" data-i18n-title="back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h1 id="viewTitle" class="view-title">Home</h1>
+        </div>
+        <div class="head-right">
+          <div class="search" id="searchBox">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <input id="searchInput" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="common.search" />
+            <button class="search-clear hidden" id="searchClear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <button class="icon-btn" id="btnSort" data-i18n-title="sort">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M6 12h12M9 17h6"/></svg>
+          </button>
+          <button class="icon-btn" id="btnViewMode" data-i18n-title="view">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+          </button>
+          <button class="icon-btn accent" id="btnAddMedia" data-i18n-title="addFolder">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="scanBanner" class="scan-banner hidden">
+        <div class="scan-text"><span class="spinner"></span><span id="scanLabel">Scanning…</span></div>
+        <div class="scan-track"><div id="scanBar" class="scan-bar"></div></div>
+        <button class="text-btn" id="scanCancel" data-i18n="cancel">Cancel</button>
+      </div>
+
+      <div id="content" class="content"></div>
+    </main>
+
+    <aside class="queue-panel hidden" id="queuePanel">
+      <div class="queue-head">
+        <span data-i18n="queue">Up next</span>
+        <button class="icon-btn small" id="btnQueueClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+      <div class="queue-foot"><button class="text-btn" id="btnQueueClear" data-i18n="clearQueue">Clear</button></div>
+    </aside>
+  </div>
+
+  <!-- ===== Player bar ===== -->
+  <footer class="player" id="playerBar">
+    <div class="prepare-line" id="prepareLine"><div id="prepareLineFill"></div></div>
+    <div class="player-left" id="playerLeft">
+      <div class="mini-art" id="miniArt"><div class="art-ph" id="miniArtPh"></div></div>
+      <div class="mini-meta">
+        <div class="mini-title" id="miniTitle">—</div>
+        <div class="mini-sub" id="miniSub"></div>
+      </div>
+    </div>
+
+    <div class="player-center">
+      <div class="transport">
+        <button class="icon-btn t-btn" id="btnShuffle" data-i18n-title="shuffle">
+          <svg viewBox="0 0 24 24"><path d="M16 4h4v4"/><path d="M4 20l16-16"/><path d="M16 20h4v-4"/><path d="M4 4l5 5"/><path d="M14 15l6 5"/></svg>
+        </button>
+        <button class="icon-btn t-btn" id="btnPrev" data-i18n-title="previous">
+          <svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5.5L9 12l10 6.5z"/></svg>
+        </button>
+        <button class="play-btn" id="btnPlay" data-i18n-title="play">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2l11.2 6.8-11.2 6.8z"/></svg>
+          <svg class="i-pause hidden" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></svg>
+        </button>
+        <button class="icon-btn t-btn" id="btnNext" data-i18n-title="next">
+          <svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5.5L15 12 5 18.5z"/></svg>
+        </button>
+        <button class="icon-btn t-btn" id="btnRepeat" data-i18n-title="repeat">
+          <svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>
+          <span class="badge hidden" id="repeatOne">1</span>
+        </button>
+      </div>
+      <div class="seek-row">
+        <span class="time" id="timeNow">0:00</span>
+        <div class="seek" id="seekBar">
+          <div class="seek-buffer" id="seekBuffer"></div>
+          <div class="seek-fill" id="seekFill"></div>
+          <div class="seek-thumb" id="seekThumb"></div>
+        </div>
+        <span class="time" id="timeTotal">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <button class="icon-btn" id="btnShare" data-i18n-title="share.share">
+        <svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
+      </button>
+      <button class="icon-btn" id="btnVisual" data-i18n-title="visualizer">
+        <svg viewBox="0 0 24 24"><path d="M4 14v4M8 10v8M12 4v14M16 8v10M20 12v6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnEq" data-i18n-title="equalizer">
+        <svg viewBox="0 0 24 24"><path d="M5 5v6M5 17v2M12 5v2M12 13v6M19 5v10M19 19v0"/><circle cx="5" cy="14" r="2"/><circle cx="12" cy="10.5" r="2"/><circle cx="19" cy="17.5" r="2"/></svg>
+      </button>
+      <button class="icon-btn hidden" id="btnSubs" data-i18n-title="subtitles">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4"/></svg>
+      </button>
+      <div class="volume">
+        <button class="icon-btn" id="btnMute" data-i18n-title="mute">
+          <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="i-mute hidden" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+        </button>
+        <div class="vol-slider" id="volSlider"><div class="vol-fill" id="volFill"></div><div class="vol-thumb" id="volThumb"></div></div>
+      </div>
+      <button class="icon-btn" id="btnQueue" data-i18n-title="queue">
+        <svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7"/><path d="M17 12v7l5-3.5z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" data-i18n-title="player.fullscreen">
+        <svg class="i-expand" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===== Now playing (audio) ===== -->
+  <section class="now-playing hidden" id="nowPlaying">
+    <div class="np-bg" id="npBg"></div>
+    <div class="np-shade"></div>
+    <div class="np-top">
+      <button class="np-back" id="npClose"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span data-i18n="player.library">Library</span></button>
+      <button class="np-pill" id="npVizStyle" data-i18n-title="viz.choose"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg><span data-i18n="viz.choose">Visualizer</span></button>
+    </div>
+    <div class="np-video-wrap hidden" id="npVideoWrap"><video id="npVideo" playsinline></video></div>
+    <div class="np-main" id="npMain">
+      <div class="np-art-wrap">
+        <img class="np-art" id="npArt" alt="" />
+        <div class="np-art-ph" id="npArtPh"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></div>
+      </div>
+      <div class="np-info">
+        <div class="np-title" id="npTitle">—</div>
+        <div class="np-artist" id="npArtist"></div>
+        <div class="np-album" id="npAlbum"></div>
+      </div>
+      <canvas class="np-vis" id="npVis"></canvas>
+      <div class="np-subs" id="npSubs"></div>
+    </div>
+    <div class="np-controls">
+      <div class="np-seek-row">
+        <span class="time" id="npTimeNow">0:00</span>
+        <div class="seek" id="npSeek"><div class="seek-buffer" id="npBuffer"></div><div class="seek-fill" id="npFill"></div><div class="seek-thumb" id="npThumb"></div></div>
+        <span class="time" id="npTimeTotal">0:00</span>
+      </div>
+      <div class="np-transport">
+        <button class="icon-btn t-btn" id="npShuffle"><svg viewBox="0 0 24 24"><path d="M16 4h4v4"/><path d="M4 20l16-16"/><path d="M16 20h4v-4"/><path d="M4 4l5 5"/><path d="M14 15l6 5"/></svg></button>
+        <button class="icon-btn t-btn" id="npPrev"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5.5L9 12l10 6.5z"/></svg></button>
+        <button class="play-btn big" id="npPlay"><svg class="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2l11.2 6.8-11.2 6.8z"/></svg><svg class="i-pause hidden" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></svg></button>
+        <button class="icon-btn t-btn" id="npNext"><svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5.5L15 12 5 18.5z"/></svg></button>
+        <button class="icon-btn t-btn" id="npRepeat"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Video stage ===== -->
+  <section class="video-stage hidden" id="videoStage">
+    <video id="videoEl" playsinline></video>
+    <div class="vs-subs" id="vsSubs"></div>
+    <div class="vs-topbar">
+      <div class="vs-top-left">
+        <button class="vs-back" id="vsBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="player.library">Library</span></button>
+        <div class="vs-title" id="vsTitle"></div>
+      </div>
+      <div class="vs-actions">
+        <button class="icon-btn light" id="vsSubsBtn" data-i18n-title="subtitles">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4"/></svg>
+        </button>
+        <button class="icon-btn light vs-fs-exit" id="vsFsExit" data-i18n-title="player.exitFullscreen">
+          <svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+        </button>
+        <button class="icon-btn light" id="vsMin" data-i18n-title="close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="vs-controls" id="vsControls">
+      <div class="vs-seek-row">
+        <span class="time" id="vsTimeNow">0:00</span>
+        <div class="seek line" id="vsSeek"><div class="seek-buffer" id="vsBuffer"></div><div class="seek-fill" id="vsFill"></div><div class="seek-thumb" id="vsThumb"></div></div>
+        <span class="time" id="vsTimeTotal">0:00</span>
+      </div>
+      <div class="vs-row">
+        <div class="vs-left">
+          <button class="icon-btn light" id="vsPlay"><svg class="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2l11.2 6.8-11.2 6.8z"/></svg><svg class="i-pause hidden" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></svg></button>
+          <button class="icon-btn light" id="vsPrev"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5.5L9 12l10 6.5z"/></svg></button>
+          <button class="icon-btn light" id="vsNext"><svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5.5L15 12 5 18.5z"/></svg></button>
+          <div class="volume light">
+            <button class="icon-btn light" id="vsMute"><svg viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg></button>
+            <div class="vol-slider" id="vsVol"><div class="vol-fill" id="vsVolFill"></div><div class="vol-thumb" id="vsVolThumb"></div></div>
+          </div>
+        </div>
+        <div class="vs-right">
+          <button class="icon-btn light" id="vsFull" data-i18n-title="player.fullscreen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="eqPanel" class="eq-panel hidden"></div>
+  <section class="photo-viewer hidden" id="photoViewer">
+    <div class="pv-stage" id="pvStage"><canvas id="pvCanvas"></canvas><div class="pv-tiles" id="pvTiles"></div></div>
+    <div class="pv-top">
+      <div class="traffic pv-traffic" style="--wails-draggable:no-drag">
+        <button class="tl tl-close" id="pvWinClose" data-i18n-title="photo.closeApp"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button>
+        <button class="tl tl-min" id="pvWinMin" data-i18n-title="photo.minimize"><svg viewBox="0 0 10 10"><path d="M2.5 5h5"/></svg></button>
+        <button class="tl tl-max" id="pvWinMax" data-i18n-title="photo.maximize"><svg viewBox="0 0 10 10"><path d="M2.6 5.4L5.4 2.6M2.8 2.8h2.4M2.8 2.8v2.4M7.4 4.6L4.6 7.4M7.2 7.2H4.8M7.2 7.2V4.8"/></svg></button>
+      </div>
+      <button class="icon-btn light" id="pvBack" data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="pv-title" id="pvTitle"></div>
+      <div class="pv-actions">
+        <button class="icon-btn light" id="pvZoomOut" title="-"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <span class="pv-zoom" id="pvZoomLabel">100%</span>
+        <button class="icon-btn light" id="pvZoomIn" title="+"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="pv-mini-btn" id="pvFit">Fit</button>
+        <button class="pv-mini-btn" id="pvOne">1:1</button>
+        <button class="icon-btn light pv-full-btn" id="pvFullscreen" data-i18n-title="player.fullscreen">
+          <svg class="pv-fs-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+          <svg class="pv-fs-contract" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>
+        </button>
+        <button class="icon-btn light pv-slide-btn" id="pvSlide" data-i18n-title="photo.slideshow">
+          <svg class="pv-slide-play" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/></svg>
+          <svg class="pv-slide-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></svg>
+        </button>
+        <select class="pv-select" id="pvEffect" data-i18n-title="photo.effect"></select>
+        <select class="pv-select" id="pvInterval" data-i18n-title="photo.interval">
+          <option value="2000">2s</option>
+          <option value="4000" selected>4s</option>
+          <option value="6000">6s</option>
+          <option value="10000">10s</option>
+        </select>
+        <div class="pv-bgm-wrap">
+          <button class="icon-btn light pv-bgm-btn" id="pvBgmBtn" data-i18n-title="photo.bgm">
+            <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+          </button>
+          <div class="pv-bgm-pop hidden" id="pvBgmPop">
+            <div class="pv-bgm-head"><span data-i18n="photo.bgmTitle">Slideshow music</span></div>
+            <div class="pv-bgm-modes" id="pvBgmModes">
+              <button type="button" data-bgm-mode="off" data-i18n="photo.bgmOff">Mute</button>
+              <button type="button" data-bgm-mode="single" data-i18n="photo.bgmSingle">Single loop</button>
+              <button type="button" data-bgm-mode="list" data-i18n="photo.bgmLoop">Playlist loop</button>
+            </div>
+            <div class="pv-bgm-list" id="pvBgmList"></div>
+            <label class="pv-bgm-vol">
+              <span data-i18n="photo.bgmVolume">Volume</span>
+              <input type="range" id="pvBgmVol" min="0" max="100" step="1" value="55">
+              <span id="pvBgmVolVal">55%</span>
+            </label>
+            <div class="pv-bgm-hint" data-i18n="photo.bgmHint">Loop one piece or a playlist while the slideshow plays.</div>
+          </div>
+        </div>
+        <button class="icon-btn light" id="pvShare" data-i18n-title="share.share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg></button>
+        <button class="icon-btn light" id="pvInfoBtn" data-i18n-title="photo.info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></button>
+      </div>
+    </div>
+    <div class="pv-nav">
+      <button class="icon-btn light" id="pvPrev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="pv-counter" id="pvCounter"></span>
+      <button class="icon-btn light" id="pvNext"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <aside class="pv-panel hidden" id="pvPanel">
+      <div class="pv-panel-head">
+        <span data-i18n="photo.info">Info</span>
+        <button class="icon-btn small" id="pvPanelClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="pv-panel-body" id="pvPanelBody"></div>
+    </aside>
+  </section>
+  <audio id="pvBgmAudio" preload="auto"></audio>
+  <div id="menuRoot"></div>
+  <div id="modalRoot"></div>
+  <div id="selBar" class="sel-bar hidden">
+    <span id="selCount"></span>
+    <button class="btn" id="selAll"></button>
+    <button class="btn danger" id="selRemove"></button>
+    <button class="btn" id="selCancel"></button>
+  </div>
+  <div id="toastRoot" class="toasts"></div>
+  <div id="dropOverlay" class="drop-overlay hidden"><div class="drop-inner"><div class="drop-icon">＋</div><div id="dropText">Drop to play</div></div></div>
+</div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
