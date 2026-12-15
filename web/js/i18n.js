@@ -3334,6 +3334,7 @@ Object.assign(it, {
 });
 
 Object.assign(en, {
+  "about.buildDate": "Build date",
   "tray.show": "Show Lumina",
   "tray.playPause": "Play / Pause",
   "tray.next": "Next",
@@ -3342,6 +3343,7 @@ Object.assign(en, {
   "tray.quit": "Quit Lumina"
 });
 Object.assign(zhCN, {
+  "about.buildDate": "构建日期",
   "tray.show": "显示 Lumina",
   "tray.playPause": "播放 / 暂停",
   "tray.next": "下一首",
@@ -3350,6 +3352,7 @@ Object.assign(zhCN, {
   "tray.quit": "退出 Lumina"
 });
 Object.assign(zhTW, {
+  "about.buildDate": "建置日期",
   "tray.show": "顯示 Lumina",
   "tray.playPause": "播放 / 暫停",
   "tray.next": "下一首",

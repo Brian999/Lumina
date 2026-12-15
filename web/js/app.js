@@ -305,12 +305,18 @@ async function openLoosePhoto(p) {
 }
 
 // ---------- i18n ----------
+function appDisplayTitle() {
+  const parts = String((S.boot && S.boot.version) || "").split(".");
+  const short = parts.length >= 2 ? parts[0] + "." + parts[1] : "";
+  return t("app.name") + (short ? " " + short : "");
+}
+
 function updateStaticI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
   updateStyleButton();
-  document.title = t("app.name") + " — " + t("view.home");
+  document.title = appDisplayTitle() + " — " + t("view.home");
 }
 
 function updateStyleButton() {
@@ -577,8 +583,8 @@ function updatePlayerUI() {
   if (vsTitleEl) vsTitleEl.textContent = title;
 
   // document title
-  if (title) document.title = `${title} — ${artist || t("app.name")}`;
-  else document.title = t("app.name");
+  if (title) document.title = `${title} — ${appDisplayTitle()}`;
+  else document.title = appDisplayTitle();
 
   // subtitles
   renderSubtitleTick();
@@ -1377,6 +1383,7 @@ const DEVELOPER_EMAIL = "brianwsun@gmail.com";
 
 function openAbout() {
   const version = (S.boot && S.boot.version) || "";
+  const buildDate = (S.boot && S.boot.buildDate) || "";
   const lang = S.lang || getLanguage() || "";
   const developer = /^zh/i.test(lang) ? "布龙" : "Brian";
   const m = modal({
@@ -1385,6 +1392,7 @@ function openAbout() {
       <img class="about-logo" src="/logo.svg" alt="" />
       <div class="about-name">Lumina</div>
       <div class="about-version">${esc(t("about.version"))} ${esc(version)}</div>
+      <div class="about-build">${esc(t("about.buildDate"))} ${esc(buildDate)}</div>
       <div class="about-free">${esc(t("about.free"))}</div>
       <div class="about-notice">
         <div class="about-notice-title">${esc(t("about.noticeTitle"))}</div>

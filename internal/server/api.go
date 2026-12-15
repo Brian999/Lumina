@@ -35,6 +35,7 @@ func (s *Server) apiBootstrap(w http.ResponseWriter, r *http.Request) {
 	scan := s.Scanner.Status()
 	writeJSON(w, 200, map[string]any{
 		"version":    s.Version,
+		"buildDate":  config.AppBuildDate,
 		"platform":   "windows",
 		"systemLang": config.SystemLanguage(),
 		"language":   s.effectiveLanguage(),
@@ -163,7 +164,7 @@ func sanitizeSettings(st config.Settings) config.Settings {
 	switch st.UIStyle {
 	case "macos", "ubuntu", "win11", "vista", "win32":
 	default:
-		st.UIStyle = "macos"
+		st.UIStyle = "win11"
 	}
 	if st.VideoFit != "cover" && st.VideoFit != "contain" {
 		st.VideoFit = "contain"

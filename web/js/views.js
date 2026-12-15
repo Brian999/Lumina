@@ -586,7 +586,9 @@ export function renderView(route) {
   if (sortBtn) sortBtn.classList.toggle("hidden", !["songs", "albums", "videos", "search"].includes(route.name));
   const viewBtn = document.getElementById("btnViewMode");
   if (viewBtn) viewBtn.classList.toggle("hidden", !["albums", "videos"].includes(route.name));
-  document.getElementById("tbTitle").textContent = "Lumina";
+  const verParts = String((S.boot && S.boot.version) || "").split(".");
+  const shortVer = verParts.length >= 2 ? verParts[0] + "." + verParts[1] : "";
+  document.getElementById("tbTitle").textContent = t("app.name") + (shortVer ? " " + shortVer : "");
   return view;
 }
 

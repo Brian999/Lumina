@@ -30,7 +30,8 @@ if (-not (Test-Path "assets\ffmpeg.exe.gz") -or -not (Test-Path "assets\ffprobe.
   }
 }
 
-& $go build -tags desktop,production -ldflags "-H windowsgui -s -w" -o $Output .
+$buildDate = Get-Date -Format "yyyy-MM-dd"
+& $go build -tags desktop,production -ldflags "-H windowsgui -s -w -X prismplayer/internal/config.AppBuildDate=$buildDate" -o $Output .
 if ($LASTEXITCODE -ne 0) { throw "go build failed with exit code $LASTEXITCODE" }
 
 Write-Host "Built $Output" -ForegroundColor Green

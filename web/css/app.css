@@ -1417,3 +1417,5 @@ html[data-style="win32"] ::-webkit-scrollbar { width: 16px; height: 16px; }
 html[data-style="win32"] ::-webkit-scrollbar-track { background: #c0c0c0; }
 html[data-style="win32"] ::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 0; border: 2px outset #fff; background-clip: border-box; }
 html[data-style="win32"] .pv-top, html[data-style="win32"] .pv-nav, html[data-style="win32"] .pv-panel { font-family: "MS Sans Serif", Tahoma, sans-serif; }
+
+.about-build { font-size: 11px; color: var(--text-3); margin-top: -6px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }

@@ -25,6 +25,8 @@ go build -o bin\Lumina-dev.exe .            # 开发版
 - 大改前先提交 Git；当前仓库可能仍无初始提交。
 - Windows 10 兼容：避免 Win11 专属 API/CSS；新增系统 API 时提供回退或版本判断。
 - 托盘菜单文案由 `internal/tray/labels_gen.go` 提供，覆盖全部 37 种语言；语言设置变更后通过 `Store.OnChange` → `SetLabels` 立即生效。修改 `tray.*` 翻译后需重新生成该文件。
+- **版本规则（必须遵守）**：`AppVersion`（`internal/config/config.go`）格式为 `MAJOR.MINOR.BUILD`；每次更新必须 `BUILD +1`；有功能变化时 `MINOR +1`；新增/大改模块时 `MAJOR +1`。标题栏/窗口标题只显示 `MAJOR.MINOR`（`AppVersionShort()`），关于页显示完整 `MAJOR.MINOR.BUILD` 与构建日期（`AppBuildDate`，`build.ps1` 通过 `-ldflags "-X prismplayer/internal/config.AppBuildDate=yyyy-MM-dd"` 注入）；`installer/main.go` 的 `appVersion` 同步更新。
+- **首次启动默认**：界面风格默认 `win11`；语言默认跟随系统（`language=""`），`config.SystemLanguage()` 无法识别时回落 `en`。
 - 全屏、悬浮窗、托盘、媒体库多选、音效环境、URL 内嵌解析均有既有实现，修改后请回归这些路径。
 
 ## 测试重点

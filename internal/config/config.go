@@ -14,8 +14,21 @@ const (
 	AppName       = "Lumina"
 	legacyAppName = "PrismPlayer"
 	AppTitle      = "Lumina"
-	AppVersion    = "1.0.0"
+	AppVersion    = "1.1.1" // MAJOR.MINOR.BUILD; see AGENTS.md version rules
 )
+
+// AppBuildDate is the build date shown in About; build.ps1 injects the
+// current date via -ldflags "-X prismplayer/internal/config.AppBuildDate=...".
+var AppBuildDate = "2026-12-15"
+
+// AppVersionShort returns MAJOR.MINOR (the build field is hidden in titles).
+func AppVersionShort() string {
+	parts := strings.Split(AppVersion, ".")
+	if len(parts) >= 2 {
+		return parts[0] + "." + parts[1]
+	}
+	return AppVersion
+}
 
 // legacyDataNames lists previous product names whose data directories are
 // migrated to the current one on first launch.
@@ -152,7 +165,7 @@ func DefaultSettings() Settings {
 		PhotoBgmTrack:   "serene",
 		PhotoBgmTracks:  []string{},
 		PhotoBgmVolume:  55,
-		UIStyle:         "macos",
+		UIStyle:         "win11",
 	}
 }
 
@@ -336,7 +349,7 @@ func (s *Store) normalise() {
 	switch s.settings.UIStyle {
 	case "macos", "ubuntu", "win11", "vista", "win32":
 	default:
-		s.settings.UIStyle = "macos"
+		s.settings.UIStyle = "win11"
 	}
 	if s.settings.RecentlyPlayed == nil {
 		s.settings.RecentlyPlayed = []RecentlyItem{}

@@ -99,7 +99,7 @@ python scripts\musicgen.py
 ## 快速开始
 
 1. 只需一个文件：`bin\Lumina.exe`。ffmpeg / ffprobe 已内嵌在程序内部，不需要任何外部 exe。
-2. 双击运行即可。首次启动会把内置的解码工具解包到 `%LOCALAPPDATA%\Lumina\tools`（约 1 秒），之后直接复用。
+2. 双击运行即可。首次启动会把内置的解码工具解包到 `%LOCALAPPDATA%\Lumina\tools`（约 1 秒），之后直接复用。首次启动默认使用 **Windows 11 风格**，语言跟随系统（无法识别时使用英文）；可在顶栏风格按钮或设置中随时切换并记忆。
 3. 点击左下角「添加文件夹」选择照片 / 音乐 / 视频目录；或点击右上角链接图标播放网络地址。
 
 > 首次播放非直通格式时会进行一次转码，显示百分比进度；转码结果缓存在 `%LOCALAPPDATA%\Lumina\cache`，可在「设置 → 高级」中清理或调整上限。
@@ -127,6 +127,8 @@ python scripts\musicgen.py
 ## 构建
 
 要求：Go 1.27+（go.mod 使用 1.27.5）、WebView2 Runtime（Windows 11 自带）、以及构建用的 `assets\ffmpeg.exe.gz` 与 `assets\ffprobe.exe.gz`（会被 `go:embed` 打入 Lumina.exe，运行时无需外部文件）。
+
+版本号格式为 `MAJOR.MINOR.BUILD`：标题栏/窗口标题显示 `Lumina MAJOR.MINOR`，关于页显示完整版本与构建日期。`build.ps1` 会自动把构建日期写入 `AppBuildDate`；每次更新请按 `AGENTS.md` 规则升级版本号。
 
 ```powershell
 .\build.ps1
