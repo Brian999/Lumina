@@ -52,6 +52,8 @@ type Server struct {
 	bgmFS    fs.FS
 	bgmCache map[string][]byte
 
+	engine engineProgress
+
 	startedAt    time.Time
 	readyOnce    sync.Once
 	onReady      func()
@@ -296,6 +298,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/capabilities", s.apiCapabilities)
 	mux.HandleFunc("POST /api/client-log", s.apiClientLog)
 	mux.HandleFunc("POST /api/ffmpeg/locate", s.apiLocateFFmpeg)
+	mux.HandleFunc("GET /api/engine", s.apiEngine)
+	mux.HandleFunc("POST /api/engine/download", s.apiEngineDownload)
 	mux.HandleFunc("GET /api/hardware", s.apiHardware)
 	mux.HandleFunc("GET /api/system", s.apiSystem)
 	mux.HandleFunc("GET /api/associations", s.apiAssociations)

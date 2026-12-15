@@ -68,6 +68,8 @@ export const api = {
   clearRecent: () => req("/api/recent/clear", { method: "POST" }),
   capabilities: (caps) => req("/api/capabilities", { method: "POST", body: caps }).catch(() => {}),
   locateFFmpeg: (path) => req("/api/ffmpeg/locate", { method: "POST", body: { path } }),
+  engine: () => req("/api/engine"),
+  downloadEngine: (force = true) => req("/api/engine/download", { method: "POST", body: { force } }),
   clearCache: () => req("/api/cache/clear", { method: "POST" }),
   chooseFolder: (title) => req("/api/dialog/folder", { method: "POST", body: { title }, timeout: 3600000 }),
   chooseFile: (title, filters) => req("/api/dialog/file", { method: "POST", body: { title, filters }, timeout: 3600000 }),

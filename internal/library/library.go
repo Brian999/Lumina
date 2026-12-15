@@ -84,6 +84,9 @@ type PhotoMeta struct {
 // Dir returns the item's parent directory.
 func (i *Item) Dir() string { return filepath.Dir(i.Path) }
 
+// ErrPlaylistNotFound is returned when a playlist ID does not exist.
+var ErrPlaylistNotFound = errors.New("playlist not found")
+
 // Playlist is a user-created list of item IDs.
 type Playlist struct {
 	ID        string   `json:"id"`
@@ -132,6 +135,11 @@ func New(path, artDir string) (*Library, error) {
 			if db.Playlists == nil {
 				db.Playlists = []*Playlist{}
 			}
+			for _, p := range db.Playlists {
+				if p.Items == nil {
+					p.Items = []string{}
+				}
+			}
 			if db.Folders == nil {
 				db.Folders = []string{}
 			}
@@ -176,7 +184,7 @@ func (l *Library) Snapshot() ([]*Item, []*Playlist, []string, int64) {
 	pls := make([]*Playlist, len(l.db.Playlists))
 	for i, p := range l.db.Playlists {
 		cp := *p
-		cp.Items = append([]string(nil), p.Items...)
+		cp.Items = append([]string{}, p.Items...)
 		pls[i] = &cp
 	}
 	folders := append([]string(nil), l.db.Folders...)
@@ -302,13 +310,25 @@ func (l *Library) RemoveFolder(dir string) error {
 		}
 	}
 	l.db.Folders = outF
+	dropIDs := map[string]bool{}
 	outI := l.db.Items[:0]
 	for _, it := range l.db.Items {
 		if !isUnder(it.Path, dir) {
 			outI = append(outI, it)
+		} else {
+			dropIDs[it.ID] = true
 		}
 	}
 	l.db.Items = outI
+	for _, p := range l.db.Playlists {
+		out := make([]string, 0, len(p.Items))
+		for _, id := range p.Items {
+			if !dropIDs[id] {
+				out = append(out, id)
+			}
+		}
+		p.Items = out
+	}
 	outE := l.db.Excluded[:0]
 	for _, p := range l.db.Excluded {
 		if !isUnder(p, dir) {
@@ -346,7 +366,7 @@ func (l *Library) RemoveItems(ids []string) int {
 	}
 	l.db.Items = keep
 	for _, p := range l.db.Playlists {
-		out := p.Items[:0]
+		out := make([]string, 0, len(p.Items))
 		for _, id := range p.Items {
 			if !drop[id] {
 				out = append(out, id)
@@ -417,28 +437,73 @@ func (l *Library) MarkPlayed(id string, now int64) {
 	_ = l.Save()
 }
 
+// cleanPlaylistItems normalises an item ID list for storage.
+func cleanPlaylistItems(items []string) []string {
+	out := make([]string, 0, len(items))
+	seen := make(map[string]bool, len(items))
+	for _, id := range items {
+		id = strings.TrimSpace(id)
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+		if len(out) >= 10000 {
+			break
+		}
+	}
+	return out
+}
+
 // CreatePlaylist adds an empty playlist.
 func (l *Library) CreatePlaylist(name string) (*Playlist, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		name = "Playlist"
 	}
+	if r := []rune(name); len(r) > 200 {
+		name = string(r[:200])
+	}
 	now := time.Now().UnixMilli()
+	l.mu.Lock()
+	base := fmt.Sprintf("pl%d", now)
+	id := base
+	for n := 1; ; n++ {
+		exists := false
+		for _, p := range l.db.Playlists {
+			if p.ID == id {
+				exists = true
+				break
+			}
+		}
+		if !exists {
+			break
+		}
+		id = fmt.Sprintf("%s_%d", base, n)
+	}
 	p := &Playlist{
-		ID:        fmt.Sprintf("pl%d", now),
+		ID:        id,
 		Name:      name,
 		Items:     []string{},
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	l.mu.Lock()
 	l.db.Playlists = append(l.db.Playlists, p)
+	cp := *p
+	cp.Items = append([]string{}, p.Items...)
 	l.mu.Unlock()
 	if err := l.Save(); err != nil {
+		l.mu.Lock()
+		out := l.db.Playlists[:0]
+		for _, x := range l.db.Playlists {
+			if x.ID != id {
+				out = append(out, x)
+			}
+		}
+		l.db.Playlists = out
+		l.mu.Unlock()
 		return nil, err
 	}
-	cp := *p
-	cp.Items = append([]string(nil), p.Items...)
 	return &cp, nil
 }
 
@@ -454,17 +519,20 @@ func (l *Library) UpdatePlaylist(id, name string, items []string) (*Playlist, er
 	}
 	if target == nil {
 		l.mu.Unlock()
-		return nil, errors.New("playlist not found")
+		return nil, ErrPlaylistNotFound
 	}
-	if strings.TrimSpace(name) != "" {
-		target.Name = strings.TrimSpace(name)
+	if n := strings.TrimSpace(name); n != "" {
+		if r := []rune(n); len(r) > 200 {
+			n = string(r[:200])
+		}
+		target.Name = n
 	}
 	if items != nil {
-		target.Items = append([]string(nil), items...)
+		target.Items = cleanPlaylistItems(items)
 	}
 	target.UpdatedAt = time.Now().UnixMilli()
 	cp := *target
-	cp.Items = append([]string(nil), target.Items...)
+	cp.Items = append([]string{}, target.Items...)
 	l.mu.Unlock()
 	if err := l.Save(); err != nil {
 		return nil, err
@@ -475,11 +543,18 @@ func (l *Library) UpdatePlaylist(id, name string, items []string) (*Playlist, er
 // DeletePlaylist removes a playlist.
 func (l *Library) DeletePlaylist(id string) error {
 	l.mu.Lock()
+	found := false
 	out := l.db.Playlists[:0]
 	for _, p := range l.db.Playlists {
-		if p.ID != id {
-			out = append(out, p)
+		if p.ID == id {
+			found = true
+			continue
 		}
+		out = append(out, p)
+	}
+	if !found {
+		l.mu.Unlock()
+		return ErrPlaylistNotFound
 	}
 	l.db.Playlists = out
 	l.mu.Unlock()

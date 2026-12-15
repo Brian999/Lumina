@@ -3334,6 +3334,19 @@ Object.assign(it, {
 });
 
 Object.assign(en, {
+  "import.pictures": "Pictures",
+  "settings.aboutText": "A fast, native media library and player for music, videos and photos. Built with Go and WebView2.",
+  "player.removedFromPlaylist": "Removed from “{name}”",
+  "settings.ffmpegFound": "Ready · ffmpeg {version}",
+  "settings.ffmpegMissing": "Preparing media engine…",
+  "settings.ffmpegDownload": "Reinstall / repair",
+  "settings.ffmpegHint": "Lumina automatically downloads and configures the right media engine for this PC — no setup needed.",
+  "engine.preparing": "Preparing the media engine automatically…",
+  "engine.downloading": "Downloading the media engine… {percent}%",
+  "engine.failed": "Media engine download failed: {error}",
+  "engine.ready": "Media engine ready",
+  "eq.presetDeleted": "Preset deleted",
+  "view.addSongsLimit": "Showing the first {n} songs — use search to find more.",
   "about.buildDate": "Build date",
   "tray.show": "Show Lumina",
   "tray.playPause": "Play / Pause",
@@ -3343,6 +3356,19 @@ Object.assign(en, {
   "tray.quit": "Quit Lumina"
 });
 Object.assign(zhCN, {
+  "import.pictures": "图片",
+  "settings.aboutText": "快速的原生媒体库与播放器，支持音乐、视频和照片，使用 Go 与 WebView2 构建。",
+  "player.removedFromPlaylist": "已从“{name}”移除",
+  "settings.ffmpegFound": "已就绪 · ffmpeg {version}",
+  "settings.ffmpegMissing": "正在准备媒体引擎…",
+  "settings.ffmpegDownload": "重新安装 / 修复",
+  "settings.ffmpegHint": "Lumina 会自动下载并配置适合本机的媒体引擎，无需任何手动设置。",
+  "engine.preparing": "正在自动准备媒体引擎…",
+  "engine.downloading": "正在下载媒体引擎… {percent}%",
+  "engine.failed": "媒体引擎下载失败：{error}",
+  "engine.ready": "媒体引擎已就绪",
+  "eq.presetDeleted": "已删除预设",
+  "view.addSongsLimit": "仅显示前 {n} 首歌曲，请用搜索查找更多。",
   "about.buildDate": "构建日期",
   "tray.show": "显示 Lumina",
   "tray.playPause": "播放 / 暂停",
@@ -3352,6 +3378,19 @@ Object.assign(zhCN, {
   "tray.quit": "退出 Lumina"
 });
 Object.assign(zhTW, {
+  "import.pictures": "圖片",
+  "settings.aboutText": "快速的原生媒體庫與播放器，支援音樂、影片和照片，使用 Go 與 WebView2 打造。",
+  "player.removedFromPlaylist": "已從「{name}」移除",
+  "settings.ffmpegFound": "已就緒 · ffmpeg {version}",
+  "settings.ffmpegMissing": "正在準備媒體引擎…",
+  "settings.ffmpegDownload": "重新安裝 / 修復",
+  "settings.ffmpegHint": "Lumina 會自動下載並設定適合本機的媒體引擎，無需任何手動操作。",
+  "engine.preparing": "正在自動準備媒體引擎…",
+  "engine.downloading": "正在下載媒體引擎… {percent}%",
+  "engine.failed": "媒體引擎下載失敗：{error}",
+  "engine.ready": "媒體引擎已就緒",
+  "eq.presetDeleted": "已刪除預設",
+  "view.addSongsLimit": "僅顯示前 {n} 首歌曲，請用搜尋尋找更多。",
   "about.buildDate": "建置日期",
   "tray.show": "顯示 Lumina",
   "tray.playPause": "播放 / 暫停",
@@ -3361,9 +3400,22 @@ Object.assign(zhTW, {
   "tray.quit": "結束 Lumina"
 });
 
+const FRESH_KEYS = new Set([
+  "import.pictures",
+  "settings.aboutText", "player.removedFromPlaylist",
+  "settings.ffmpegFound", "settings.ffmpegMissing", "settings.ffmpegDownload", "settings.ffmpegHint",
+  "engine.preparing", "engine.downloading", "engine.failed", "engine.ready",
+  "eq.presetDeleted", "view.addSongsLimit",
+]);
 const DICTS = { en, "zh-CN": zhCN, "zh-TW": zhTW, ja, ko, de, fr, it };
 for (const [id, dict] of Object.entries(AUTO)) {
-  DICTS[id] = Object.assign({}, dict, DICTS[id] || {});
+  const merged = Object.assign({}, dict, DICTS[id] || {});
+  if (id !== "zh-CN" && id !== "zh-TW") {
+    for (const k of FRESH_KEYS) {
+      if (dict[k]) merged[k] = dict[k];
+    }
+  }
+  DICTS[id] = merged;
 }
 // The product name is a brand and stays identical in every language.
 for (const dict of Object.values(DICTS)) dict["app.name"] = "Lumina";

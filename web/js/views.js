@@ -17,10 +17,8 @@ export function playList(items, index = 0) {
 
 export function shuffleList(items) {
   if (!items.length) return;
-  const wasShuffle = player.shuffle;
-  player.setShuffle(false);
+  if (!player.shuffle) player.setShuffle(true);
   player.setQueue(entriesFor(items), Math.floor(Math.random() * items.length), true);
-  if (!wasShuffle) player.setShuffle(true);
 }
 
 function songCount(n) { return t("count.songs", { n }); }
@@ -78,7 +76,7 @@ function songRow(it, idx, list, extra = "") {
   </div>${extra}`;
 }
 
-function bindSongRows(root, list) {
+function bindSongRows(root, list, opts = {}) {
   root.querySelectorAll(".row[data-idx]").forEach((row) => {
     row.addEventListener("click", (e) => {
       if (e.target.closest("[data-more]")) return;
@@ -86,20 +84,21 @@ function bindSongRows(root, list) {
     });
     row.addEventListener("contextmenu", (e) => {
       e.preventDefault();
+      e.stopPropagation();
       const it = list[parseInt(row.dataset.idx, 10)];
-      if (it) openItemMenu(it, e.clientX, e.clientY);
+      if (it) openItemMenu(it, e.clientX, e.clientY, opts);
     });
   });
   root.querySelectorAll("[data-more]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const it = itemById(btn.dataset.more);
-      if (it) openItemMenu(it, e.clientX, e.clientY);
+      if (it) openItemMenu(it, e.clientX, e.clientY, opts);
     });
   });
 }
 
-export function openItemMenu(item, x, y) {
+export function openItemMenu(item, x, y, opts = {}) {
   const items = [
     { label: t("menu.playNow"), icon: "play", action: () => player.setQueue([entryFor(item)], 0, true) },
     { label: t("common.playNext"), icon: "next", action: () => player.addToQueue(entryFor(item), true) },
@@ -108,23 +107,65 @@ export function openItemMenu(item, x, y) {
   ];
   if (item.album) items.push({ label: t("menu.goToAlbum"), icon: "disc", action: () => navigate({ name: "album", key: albumKey(item) }) });
   if (item.artist) items.push({ label: t("menu.goToArtist"), icon: "mic", action: () => navigate({ name: "artist", artist: item.artist }) });
-  if (S.playlists.length) {
-    items.push("-");
-    for (const pl of S.playlists.slice(0, 8)) {
-      items.push({ label: t("common.addToPlaylist") + " · " + pl.name, icon: "playlist", action: () => addToPlaylist(item, pl) });
-    }
+  if (opts.onRemove) {
+    items.push({ label: t("menu.removeFromPlaylist"), icon: "trash", action: () => opts.onRemove(item) });
+  }
+  items.push("-");
+  for (const pl of S.playlists || []) {
+    items.push({ label: t("common.addToPlaylist") + " · " + pl.name, icon: "playlist", action: () => addToPlaylist(item, pl) });
+  }
+  items.push({ label: t("view.newPlaylist") + "…", icon: "plus", action: () => createPlaylistAndAdd(item) });
+  items.push("-");
+  if (item.url || /^(https?|rtsp|rtmp|mms|ftp):/i.test(item.path || "")) {
+    items.push({ label: t("share.copyURL"), icon: "link", action: () => copyText(item.url || item.path, "share.linkCopied") });
+  } else if (item.path) {
+    items.push({ label: t("share.copyPath"), icon: "file", action: () => copyText(item.path, "share.pathCopied") });
+    items.push({ label: t("share.copyFile"), icon: "share", action: () => copyFile(item.path) });
   }
   items.push("-");
   items.push({ label: t("menu.info"), icon: "info", action: () => showInfo(item) });
   contextMenu(x, y, items);
 }
 
+async function copyText(text, okKey) {
+  try {
+    await api.copyText(text);
+    toast(t(okKey));
+  } catch (err) {
+    toast(err.message || String(err), true);
+  }
+}
+
+async function copyFile(path) {
+  try {
+    await api.shareFiles([path]);
+    toast(t("share.fileCopied"));
+  } catch (err) {
+    toast(err.message || String(err), true);
+  }
+}
+
 export async function addToPlaylist(item, pl) {
   try {
-    const ids = [...new Set([...(pl.items || []), item.id])];
-    await api.updatePlaylist(pl.id, pl.name, ids);
-    pl.items = ids;
-    toast(t("player.addedToPlaylist", { name: pl.name }));
+    const latest = playlistById(pl.id) || pl;
+    const ids = [...new Set([...(latest.items || []), item.id])];
+    const saved = await api.updatePlaylist(latest.id, latest.name, ids);
+    latest.items = (saved && saved.items) || ids;
+    if (pl !== latest) pl.items = latest.items;
+    toast(t("player.addedToPlaylist", { name: latest.name }));
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function createPlaylistAndAdd(item) {
+  const name = await promptDlg(t("view.newPlaylist"), t("view.newPlaylistPrompt"), t("view.newPlaylist"));
+  if (!name || !name.trim()) return;
+  try {
+    const pl = await api.createPlaylist(name.trim());
+    S.playlists.push(pl);
+    await addToPlaylist(item, pl);
+    await window.__prism?.refreshLibrary?.();
   } catch (err) {
     toast(err.message, true);
   }
@@ -437,7 +478,10 @@ function viewVideos() {
 // ---------- playlists ----------
 function viewPlaylist(id) {
   const pl = playlistById(id);
-  if (!pl) return viewHome();
+  if (!pl) {
+    setTimeout(() => navigate({ name: "home" }, { push: false, replace: true }), 0);
+    return viewHome();
+  }
   const list = playlistItems(pl);
   const total = list.reduce((s, it) => s + (it.duration || 0), 0);
   const rows = list.map((it, i) => songRow(it, i, list, "")).join("");
@@ -451,6 +495,7 @@ function viewPlaylist(id) {
           <div class="detail-sub">${esc(songCount(list.length))}${total ? " · " + esc(fmtDuration(total)) : ""}</div>
           <div class="detail-actions">
             <button class="btn primary" data-play-all ${list.length ? "" : "disabled"}>${icon("play", 14)} ${esc(t("common.playAll"))}</button>
+            <button class="btn" data-shuffle ${list.length ? "" : "disabled"}>${icon("shuffle", 14)} ${esc(t("common.shuffle"))}</button>
             <button class="btn" data-add-songs>${icon("plus", 14)} ${esc(t("view.addSongs"))}</button>
             <button class="icon-btn" data-rename title="${esc(t("view.renamePlaylist"))}">${icon("edit", 16)}</button>
             <button class="icon-btn" data-del title="${esc(t("view.deletePlaylist"))}">${icon("trash", 16)}</button>
@@ -459,28 +504,45 @@ function viewPlaylist(id) {
       </div>
       ${list.length ? `<div class="list">${rows}</div>` : `<div class="empty"><h3>${esc(t("view.emptyPlaylist"))}</h3><button class="btn" data-add-songs>${esc(t("view.addSongs"))}</button></div>`}`,
     bind(root) {
-      bindSongRows(root, list);
+      const removeFromPlaylist = async (item) => {
+        try {
+          const latest = playlistById(pl.id) || pl;
+          const ids = (latest.items || []).filter((id) => id !== item.id);
+          const saved = await api.updatePlaylist(latest.id, latest.name, ids);
+          latest.items = (saved && saved.items) || ids;
+          await window.__prism?.refreshLibrary?.();
+          toast(t("player.removedFromPlaylist", { name: latest.name }));
+        } catch (err) { toast(err.message || String(err), true); }
+      };
+      bindSongRows(root, list, { onRemove: removeFromPlaylist });
       root.querySelectorAll("[data-play-all]").forEach((b) => b.addEventListener("click", () => playList(list, 0)));
+      root.querySelectorAll("[data-shuffle]").forEach((b) => b.addEventListener("click", () => shuffleList(list)));
       root.querySelectorAll("[data-add-songs]").forEach((b) => b.addEventListener("click", () => openAddSongs(pl)));
       root.querySelector("[data-rename]")?.addEventListener("click", async () => {
-        const name = await promptDlg(t("view.renamePlaylist"), t("dialog.name"), pl.name);
-        if (!name) return;
-        await api.updatePlaylist(pl.id, name, null);
-        pl.name = name;
-        window.__prism.refreshLibrary();
+        try {
+          const name = await promptDlg(t("view.renamePlaylist"), t("dialog.name"), pl.name);
+          if (!name || !name.trim()) return;
+          const saved = await api.updatePlaylist(pl.id, name.trim(), null);
+          pl.name = (saved && saved.name) || name.trim();
+          await window.__prism?.refreshLibrary?.();
+        } catch (err) { toast(err.message || String(err), true); }
       });
       root.querySelector("[data-del]")?.addEventListener("click", async () => {
-        const ok = await confirmDlg(t("view.deletePlaylist"), t("view.confirmDeletePlaylist", { name: pl.name }), t("common.delete"));
-        if (!ok) return;
-        await api.deletePlaylist(pl.id);
-        window.__prism.refreshLibrary();
-        navigate({ name: "home" });
+        try {
+          const ok = await confirmDlg(t("view.deletePlaylist"), t("view.confirmDeletePlaylist", { name: pl.name }), t("common.delete"));
+          if (!ok) return;
+          await api.deletePlaylist(pl.id);
+          S.playlists = (S.playlists || []).filter((p) => p.id !== pl.id);
+          await window.__prism?.refreshLibrary?.();
+          navigate({ name: "home" }, { push: false, replace: true });
+        } catch (err) { toast(err.message || String(err), true); }
       });
     },
   };
 }
 
-function openAddSongs(pl) {
+export function openAddSongs(pl) {
+  if (!pl) return;
   const all = sortItems(audioItems(), "title", false);
   const m = modal({
     title: t("view.addSongs"),
@@ -493,11 +555,18 @@ function openAddSongs(pl) {
   const chosen = new Set(pl.items || []);
   const renderList = (q) => {
     const items = q ? all.filter((it) => matchesSearch(it, q)) : all;
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty" style="padding:28px 12px"><h3>${esc(t("view.emptySearch"))}</h3></div>`;
+      return;
+    }
     listEl.innerHTML = items.slice(0, 500).map((it) => `
       <label class="pick-row"><input type="checkbox" value="${esc(it.id)}" ${chosen.has(it.id) ? "checked" : ""}>
       <span class="pick-art">${artRowHTML(it, "r-cover")}</span>
       <span class="pick-meta"><b>${esc(it.title)}</b><small>${esc(it.artist || "")}</small></span>
       <span class="pick-dur">${it.duration ? fmtTime(it.duration) : ""}</span></label>`).join("");
+    if (items.length > 500) {
+      listEl.insertAdjacentHTML("beforeend", `<div class="hint" style="padding:8px 10px">${esc(t("view.addSongsLimit", { n: 500 }))}</div>`);
+    }
   };
   renderList("");
   m.body.querySelector("#addSearch").addEventListener("input", (e) => renderList(e.target.value));
@@ -507,14 +576,22 @@ function openAddSongs(pl) {
     cb.checked ? chosen.add(cb.value) : chosen.delete(cb.value);
   });
   m.root.querySelector("[data-cancel]").onclick = () => m.close();
-  m.root.querySelector("[data-ok]").onclick = async () => {
+  m.root.querySelector("[data-ok]").onclick = async (e) => {
+    const btn = e.currentTarget;
+    if (btn.disabled) return;
+    btn.disabled = true;
     try {
+      const latest = playlistById(pl.id) || pl;
       const ids = [...chosen];
-      await api.updatePlaylist(pl.id, pl.name, ids);
-      pl.items = ids;
+      const saved = await api.updatePlaylist(latest.id, latest.name, ids);
+      latest.items = (saved && saved.items) || ids;
+      pl.items = latest.items;
       m.close();
-      window.__prism.refreshLibrary();
-    } catch (err) { toast(err.message, true); }
+      await window.__prism?.refreshLibrary?.();
+    } catch (err) {
+      toast(err.message, true);
+      btn.disabled = false;
+    }
   };
 }
 

@@ -45,7 +45,7 @@ import { visualizer, STYLES } from "./visualizer.js";
 import { npAura } from "./npaura.js";
 import { renderSubs } from "./subtitles.js";
 import { setViewRenderer, navigate, back, rerender, onRoute } from "./router.js";
-import { renderView, playList, openItemMenu } from "./views.js";
+import { renderView, playList, openItemMenu, openAddSongs } from "./views.js";
 
 const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const PRESETS = {
@@ -63,6 +63,33 @@ const PRESETS = {
   vocalBoost: [-2, -1, 0, 2, 3, 3, 2, 1, 0, -1],
   custom: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
+
+function normalizeEqPreset(entry) {
+  if (Array.isArray(entry)) {
+    const bands = entry.slice(0, 10).map((v) => clamp(Number(v) || 0, -12, 12));
+    while (bands.length < 10) bands.push(0);
+    return { bands, preamp: 0, balance: 0, mono: false, limiter: true };
+  }
+  const p = entry || {};
+  const bands = (Array.isArray(p.bands) ? p.bands : []).slice(0, 10).map((v) => clamp(Number(v) || 0, -12, 12));
+  while (bands.length < 10) bands.push(0);
+  return {
+    bands,
+    preamp: clamp(Number(p.preamp) || 0, -12, 12),
+    balance: clamp(Number(p.balance) || 0, -1, 1),
+    mono: !!p.mono,
+    limiter: p.limiter !== false,
+  };
+}
+
+function normalizeCustomPresets(custom) {
+  const out = {};
+  for (const [k, v] of Object.entries(custom || {})) {
+    const name = String(k).trim().slice(0, 60);
+    if (name) out[name] = normalizeEqPreset(v);
+  }
+  return out;
+}
 
 let events = null;
 let scanTimer = null;
@@ -168,7 +195,10 @@ function applyBootstrap(b) {
   S.boot = b;
   S.settings = b.settings || {};
   S.lang = b.language || "en";
+  S.systemLang = b.systemLang || S.lang;
   S.ffmpegOk = !!(b.ffmpeg && b.ffmpeg.ok);
+  S.engine = b.engine || { state: S.ffmpegOk ? "ready" : "preparing", ok: S.ffmpegOk, dir: b.ffmpeg?.dir || "", version: b.ffmpeg?.version || "" };
+  if (S.settings.eq) S.settings.eq.custom = normalizeCustomPresets(S.settings.eq.custom);
   S.bgmTracks = Array.isArray(b.bgm) ? b.bgm : [];
   S.scan = b.scan || null;
   setMediaBase(b.mediaBase, b.mediaToken);
@@ -182,7 +212,10 @@ function applyBootstrap(b) {
   if (sv && b.version) sv.textContent = "V" + b.version;
   const dn = document.getElementById("splashDevName");
   if (dn) dn.textContent = /^zh/i.test(S.lang) ? "布龙" : "Brian";
-  if (!S.ffmpegOk) setTimeout(() => toast(t("player.ffmpegMissing"), true), 900);
+  if (!S.ffmpegOk) {
+    const preparing = ["preparing", "downloading", "extracting", "verifying"].includes(S.engine && S.engine.state);
+    setTimeout(() => toast(preparing ? t("engine.preparing") : t("player.ffmpegMissing"), !preparing), 900);
+  }
 }
 
 function currentRouteFromSettings() {
@@ -263,6 +296,17 @@ function handleEvent(ev) {
     case "ffmpeg":
       S.ffmpegOk = !!(ev.data && ev.data.ok);
       break;
+    case "engine": {
+      const prevOk = !!S.ffmpegOk;
+      const eng = ev.data || {};
+      S.engine = eng;
+      S.ffmpegOk = !!eng.ok;
+      S.boot = S.boot || {};
+      S.boot.ffmpeg = { ok: !!eng.ok, dir: eng.dir || "", version: eng.version || "" };
+      refreshEngineRow();
+      if (eng.ok && !prevOk) toast(t("engine.ready"));
+      break;
+    }
     case "open":
       if (ev.data && ev.data.path) handleOpenPath(ev.data.path);
       break;
@@ -428,6 +472,7 @@ function afterRoute(route) {
   if (route.name !== "search") S.lastView = route.name;
   S.settings.lastView = route.name;
   updateStaticI18n();
+  applyViewMode();
   renderNav();
   const sb = document.getElementById("searchBox");
   if (sb) sb.classList.toggle("searching", !!S.search);
@@ -551,6 +596,11 @@ function updatePlayerUI() {
   document.getElementById("btnRepeat")?.classList.toggle("active", player.repeat !== "off");
   document.getElementById("npRepeat")?.classList.toggle("active", player.repeat !== "off");
   document.getElementById("repeatOne")?.classList.toggle("hidden", player.repeat !== "one");
+  document.getElementById("npRepeatOne")?.classList.toggle("hidden", player.repeat !== "one");
+  const activeId = player.entry && player.entry.id;
+  document.querySelectorAll("#content .row[data-eid]").forEach((el) => {
+    el.classList.toggle("active", !!activeId && el.dataset.eid === activeId);
+  });
 
   $("#btnMute .i-vol")?.classList.toggle("hidden", player.muted || player.volume === 0);
   $("#btnMute .i-mute")?.classList.toggle("hidden", !(player.muted || player.volume === 0));
@@ -821,11 +871,12 @@ function bindSelection() {
     if (!el) return;
     const id = el.dataset.eid;
     const modifier = e.ctrlKey || e.metaKey;
-    if (selectMode || modifier || Date.now() < suppressClickUntil) {
+    const suppressed = Date.now() < suppressClickUntil;
+    if (selectMode || modifier || suppressed) {
       e.preventDefault();
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      if (selectMode || modifier) toggleSelection(id);
+      if (!suppressed && (selectMode || modifier)) toggleSelection(id);
       return;
     }
   }, true);
@@ -956,7 +1007,10 @@ function showVideoStage(on) {
   }
   if (!shouldShow) {
     document.getElementById("npVideoWrap")?.classList.add("hidden");
-    document.getElementById("btnFullscreen")?.classList.remove("active");
+    const np = document.getElementById("nowPlaying");
+    if (!np || np.classList.contains("hidden")) {
+      document.getElementById("btnFullscreen")?.classList.remove("active");
+    }
   }
 }
 
@@ -992,8 +1046,11 @@ function attachHeaderControls() {
   document.getElementById("btnOpenFile")?.addEventListener("click", openMediaFile);
   document.getElementById("btnAddMedia")?.addEventListener("click", () => {
     const route = S.route.name;
-    if (route === "playlist") openAddSongsFor(S.route.id);
-    else openImportDialog();
+    if (route === "playlist") {
+      const pl = (S.playlists || []).find((p) => p.id === S.route.id);
+      if (pl) openAddSongs(pl);
+      else openImportDialog();
+    } else openImportDialog();
   });
   document.getElementById("btnUrlTop")?.addEventListener("click", openUrlDialog);
   document.querySelector(".brand")?.addEventListener("click", openAbout);
@@ -1070,9 +1127,20 @@ function openSortMenu(x, y) {
   contextMenu(x, y, items);
 }
 
+function applyViewMode() {
+  const content = document.getElementById("content");
+  const list = S.viewMode === "list";
+  if (content) content.classList.toggle("view-list", list);
+  const btn = document.getElementById("btnViewMode");
+  if (btn) {
+    btn.innerHTML = icon(list ? "grid" : "list", 17);
+    btn.title = t("common.view");
+  }
+}
+
 function toggleViewMode() {
   S.viewMode = S.viewMode === "list" ? "grid" : "list";
-  rerender();
+  applyViewMode();
 }
 
 // ---------- player controls ----------
@@ -1164,6 +1232,7 @@ function attachPlayerControls() {
   $("#btnMute")?.addEventListener("click", () => { player.setMuted(!player.muted); saveSettingsDebounced(); });
   $("#vsMute")?.addEventListener("click", () => { player.setMuted(!player.muted); saveSettingsDebounced(); });
   $("#btnEq")?.addEventListener("click", toggleEqPanel);
+  $("#vsEq")?.addEventListener("click", (e) => { e.stopPropagation(); toggleEqPanel(); });
   $("#btnSubs")?.addEventListener("click", (e) => openSubtitleMenu(e.clientX, e.clientY));
   $("#vsSubsBtn")?.addEventListener("click", (e) => openSubtitleMenu(e.clientX, e.clientY));
   $("#vsFull")?.addEventListener("click", toggleFullscreen);
@@ -1211,7 +1280,8 @@ function toggleQueue() {
 }
 
 function attachQueue() {
-  document.getElementById("queueList")?.addEventListener("click", (e) => {
+  const list = document.getElementById("queueList");
+  list?.addEventListener("click", (e) => {
     const row = e.target.closest("[data-qi]");
     if (!row) return;
     if (e.target.closest("[data-qx]")) {
@@ -1220,6 +1290,17 @@ function attachQueue() {
       return;
     }
     player.playIndex(parseInt(row.dataset.qi, 10));
+  });
+  list?.addEventListener("contextmenu", (e) => {
+    const row = e.target.closest("[data-qi]");
+    if (!row) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const i = parseInt(row.dataset.qi, 10);
+    contextMenu(e.clientX, e.clientY, [
+      { label: t("menu.playNow"), icon: "play", action: () => { player.playIndex(i); renderQueue(); } },
+      { label: t("common.remove"), icon: "trash", action: () => { player.removeFromQueue(i); renderQueue(); } },
+    ]);
   });
 }
 
@@ -1655,7 +1736,11 @@ function tabHTML(id) {
   if (id === "general") {
     return `<h3 class="settings-title">${esc(t("settings.general"))}</h3>
       <div class="field"><label>${esc(t("settings.language"))}</label>
-        <div class="lang-grid">${LANGUAGES.map((l) => `
+        <div class="lang-grid">
+          <div class="lang-opt ${!st.language ? "active" : ""}" data-lang="">
+            <span class="native">${esc(t("settings.followSystem"))}</span><span class="en">${esc(langLabel(S.systemLang || S.lang))}</span>
+          </div>
+          ${LANGUAGES.map((l) => `
           <div class="lang-opt ${st.language === l.id ? "active" : ""}" data-lang="${l.id}">
             <span class="native">${esc(l.native)}</span><span class="en">${esc(l.name)}</span>
           </div>`).join("")}</div>
@@ -1670,7 +1755,7 @@ function tabHTML(id) {
       </div>
       <div class="set-row"><div><div class="set-label">${esc(t("settings.uiStyle"))}</div><div class="set-desc">${esc(t("style.switch"))}</div></div>
         <div class="set-control"><select data-set="uiStyle">
-          ${["macos", "ubuntu", "win11", "vista", "win32"].map((id) => `<option value="${id}" ${(st.uiStyle || "macos") === id ? "selected" : ""}>${esc(t("style." + id))}</option>`).join("")}
+          ${["macos", "ubuntu", "win11", "vista", "win32"].map((id) => `<option value="${id}" ${(st.uiStyle || "win11") === id ? "selected" : ""}>${esc(t("style." + id))}</option>`).join("")}
         </select></div>
       </div>
       <div class="set-row"><div><div class="set-label">${esc(t("settings.visualizer"))}</div><div class="set-desc">${esc(t("settings.visualizerHint"))}</div></div>
@@ -1772,15 +1857,8 @@ function tabHTML(id) {
       </div>`;
   }
   // advanced
-  const ffinfo = S.boot?.ffmpeg || {};
   return `<h3 class="settings-title">${esc(t("settings.advanced"))}</h3>
-    <div class="set-row"><div><div class="set-label">${esc(t("settings.ffmpeg"))}</div>
-      <div class="set-desc">${ffinfo.ok ? esc(t("settings.ffmpegFound", { version: (ffinfo.version || "").split(" ")[2] || "" })) : esc(t("settings.ffmpegMissing"))}<br>${esc(ffinfo.dir || "")}</div></div>
-      <div class="set-control">
-        <button class="btn" data-act="locate-ffmpeg">${esc(t("settings.ffmpegLocate"))}</button>
-        <button class="btn" data-act="ffmpeg-download">${esc(t("settings.ffmpegDownload"))}</button>
-      </div>
-    </div>
+    <div id="engineRow">${engineRowHTML()}</div>
     <div class="hint" style="margin:-4px 0 12px">${esc(t("settings.ffmpegHint"))}</div>
     <div class="set-row"><div><div class="set-label">${esc(t("settings.cacheLimit"))}</div></div>
       <div class="set-control"><input class="input" style="width:120px" type="number" min="128" step="128" value="${st.cacheLimitMb || 4096}" data-set="cacheLimitMb" /></div>
@@ -1798,13 +1876,60 @@ function tabHTML(id) {
       <div class="set-control"><button class="btn" data-act="about">${esc(t("about.open"))}</button></div></div>`;
 }
 
+function engineRowHTML() {
+  const eng = S.engine || {};
+  const ok = !!(eng.ok || S.ffmpegOk);
+  const busy = ["downloading", "extracting", "verifying"].includes(eng.state);
+  let desc = "";
+  if (busy) desc = t("engine.downloading", { percent: eng.percent || 0 });
+  else if (ok) desc = t("settings.ffmpegFound", { version: (eng.version || S.boot?.ffmpeg?.version || "").split(" ")[2] || "" });
+  else if (eng.state === "error") desc = t("engine.failed", { error: eng.error || "" });
+  else desc = t("engine.preparing");
+  const dir = eng.dir || S.boot?.ffmpeg?.dir || "";
+  return `<div class="set-row"><div><div class="set-label">${esc(t("settings.ffmpeg"))}</div>
+      <div class="set-desc">${esc(desc)}${dir ? `<br>${esc(dir)}` : ""}</div>
+      <div class="engine-progress" id="engineProg" style="${busy ? "" : "display:none"}"><div id="engineProgFill" style="width:${clamp(eng.percent || 0, 0, 100)}%"></div></div>
+    </div>
+    <div class="set-control"><button class="btn" id="engineBtn" data-act="ffmpeg-download" ${busy ? "disabled" : ""}>${esc(t("settings.ffmpegDownload"))}</button></div>
+  </div>`;
+}
+
+function refreshEngineRow() {
+  const row = document.getElementById("engineRow");
+  if (!row) return;
+  row.innerHTML = engineRowHTML();
+  const btn = row.querySelector("#engineBtn");
+  if (btn) {
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => startEngineReinstall());
+  }
+}
+
+async function startEngineReinstall() {
+  try {
+    const r = await api.downloadEngine(true);
+    if (r && r.engine) {
+      S.engine = r.engine;
+      refreshEngineRow();
+    }
+    toast(t("engine.downloading", { percent: (S.engine && S.engine.percent) || 0 }));
+  } catch (err) {
+    toast(err.message || String(err), true);
+  }
+}
+
+function eqPresetOptionsHTML(eq) {
+  const cur = (eq && eq.preset) || "flat";
+  const custom = normalizeCustomPresets(eq && eq.custom);
+  return Object.keys(PRESETS).map((k) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc(t("eq.preset." + k))}</option>`).join("")
+    + Object.keys(custom).map((k) => `<option value="custom:${esc(k)}" ${cur === "custom:" + k ? "selected" : ""}>${esc(k)}</option>`).join("");
+}
+
 function eqBodyHTML(compact) {
   const eq = S.settings.eq || {};
   const bands = eq.bands || new Array(10).fill(0);
-  const customKeys = Object.keys(eq.custom || {});
   const soundOpts = SOUND_IDS.map((id) => `<option value="${id}" ${(S.settings.soundEffect || "off") === id ? "selected" : ""}>${esc(t("sound." + id))}</option>`).join("");
-  const presetOpts = Object.keys(PRESETS).map((k) => `<option value="${k}" ${eq.preset === k ? "selected" : ""}>${esc(t("eq.preset." + k))}</option>`).join("")
-    + customKeys.map((k) => `<option value="custom:${esc(k)}" ${eq.preset === "custom:" + k ? "selected" : ""}>${esc(k)}</option>`).join("");
+  const presetOpts = eqPresetOptionsHTML(eq);
   return `<div class="set-row sound-effect"><div><div class="set-label">${esc(t("settings.soundEffect"))}</div><div class="set-desc">${esc(t("settings.soundEffectHint"))}</div></div>
       <div class="set-control"><select data-set="soundEffect">${soundOpts}</select></div></div>
     <div class="eq-head"><div class="eq-title ${eq.enabled ? "on" : ""}"><span class="dot"></span>${esc(t("eq.title"))}</div>
@@ -1875,8 +2000,9 @@ function bindTab(id, root, rerenderTab) {
   });
   root.querySelectorAll("[data-lang]").forEach((el) => {
     el.addEventListener("click", () => {
-      S.settings.language = el.dataset.lang;
-      S.lang = el.dataset.lang;
+      const chosen = el.dataset.lang;
+      S.settings.language = chosen;
+      S.lang = chosen || S.systemLang || "en";
       setLanguage(S.lang);
       player.setLang(S.lang);
       applyTheme();
@@ -1922,7 +2048,7 @@ function bindTab(id, root, rerenderTab) {
           rerenderTab();
         }
       }
-      if (act === "ffmpeg-download") { if (window.runtime?.BrowserOpenURL) window.runtime.BrowserOpenURL("https://www.gyan.dev/ffmpeg/builds/"); }
+      if (act === "ffmpeg-download") { await startEngineReinstall(); }
       if (act === "open-data") {
         const p = S.boot?.paths?.config || "";
         if (window.runtime?.BrowserOpenURL) window.runtime.BrowserOpenURL("file:///" + p.replaceAll("\\", "/"));
@@ -1954,15 +2080,14 @@ function bindTab(id, root, rerenderTab) {
           S.settings.eq.preset = "flat";
           saveSettings();
           rerenderTab();
+          toast(t("eq.presetDeleted"));
         }
       }
       if (act === "eq-save") {
-        const name = await promptDlg(t("eq.savePreset"), t("eq.presetName"), t("eq.custom") + " " + (Object.keys(S.settings.eq.custom || {}).length + 1));
-        if (!name) return;
-        S.settings.eq.custom = S.settings.eq.custom || {};
-        S.settings.eq.custom[name] = [...S.settings.eq.bands];
-        S.settings.eq.preset = "custom:" + name;
-        saveSettings();
+        const suggested = t("eq.custom") + " " + (Object.keys(S.settings.eq.custom || {}).length + 1);
+        const name = await promptDlg(t("eq.savePreset"), t("eq.presetName"), suggested);
+        if (!name || !name.trim()) return;
+        saveCustomEqPreset(name.trim());
         rerenderTab();
       }
     });
@@ -1990,19 +2115,46 @@ function bindTab(id, root, rerenderTab) {
     saveSettings();
   });
   root.querySelector("#eqPreset")?.addEventListener("change", (e) => {
-    const val = e.target.value;
-    if (val.startsWith("custom:")) {
-      const name = val.slice(7);
-      const bands = S.settings.eq.custom?.[name];
-      if (bands) S.settings.eq.bands = [...bands];
-      S.settings.eq.preset = val;
-    } else {
-      S.settings.eq.bands = [...(PRESETS[val] || PRESETS.flat)];
-      S.settings.eq.preset = val;
-    }
-    S.settings.eq.enabled = true;
+    selectEqPreset(e.target.value);
     applyEQAndRefresh(root);
   });
+}
+
+function selectEqPreset(val) {
+  const eq = S.settings.eq;
+  if (val.startsWith("custom:")) {
+    const name = val.slice(7);
+    const preset = normalizeEqPreset(eq.custom?.[name]);
+    eq.bands = [...preset.bands];
+    eq.preamp = preset.preamp;
+    eq.balance = preset.balance;
+    eq.mono = preset.mono;
+    eq.limiter = preset.limiter;
+    eq.preset = val;
+  } else {
+    eq.bands = [...(PRESETS[val] || PRESETS.flat)];
+    eq.preset = val;
+  }
+  eq.enabled = true;
+}
+
+function saveCustomEqPreset(rawName) {
+  const name = String(rawName || "").trim().slice(0, 60);
+  if (!name) return "";
+  const eq = S.settings.eq;
+  eq.custom = normalizeCustomPresets(eq.custom);
+  eq.custom[name] = normalizeEqPreset({
+    bands: eq.bands,
+    preamp: eq.preamp,
+    balance: eq.balance,
+    mono: eq.mono,
+    limiter: eq.limiter,
+  });
+  eq.preset = "custom:" + name;
+  eq.enabled = true;
+  player.applyEQ(eq);
+  saveSettings();
+  return name;
 }
 
 function applySoundEffect(id, root) {
@@ -2020,10 +2172,10 @@ function applySoundEffect(id, root) {
   else saveSettings();
 }
 
-function applyEQAndRefresh(root) {
-  player.applyEQ(S.settings.eq);
-  saveSettings();
-  const bands = S.settings.eq.bands || [];
+function syncEqControls(root) {
+  if (!root) return;
+  const eq = S.settings.eq;
+  const bands = eq.bands || [];
   root.querySelectorAll("[data-eq-track]").forEach((track) => {
     const i = parseInt(track.dataset.eqTrack, 10);
     const knob = track.querySelector(".eq-knob");
@@ -2031,10 +2183,24 @@ function applyEQAndRefresh(root) {
     const db = root.querySelector(`[data-db="${i}"]`);
     if (db) db.textContent = (bands[i] || 0).toFixed(0);
   });
+  const pre = root.querySelector("[data-eq-preamp]");
+  if (pre) { pre.value = eq.preamp || 0; const v = root.querySelector("[data-preamp-val]"); if (v) v.textContent = (eq.preamp || 0).toFixed(1); }
+  const bal = root.querySelector("[data-eq-balance]");
+  if (bal) { bal.value = eq.balance || 0; const v = root.querySelector("[data-balance-val]"); if (v) v.textContent = (eq.balance || 0).toFixed(2); }
+  const lim = root.querySelector("[data-eq-limiter]");
+  if (lim) lim.checked = eq.limiter !== false;
+  const sel = root.querySelector("#eqPreset");
+  if (sel) { sel.innerHTML = eqPresetOptionsHTML(eq); sel.value = eq.preset || "flat"; }
   const sw = root.querySelector('[data-toggle="eq.enabled"]');
-  if (sw) sw.classList.toggle("on", !!S.settings.eq.enabled);
+  if (sw) sw.classList.toggle("on", !!eq.enabled);
   const title = root.querySelector(".eq-title");
-  if (title) title.classList.toggle("on", !!S.settings.eq.enabled);
+  if (title) title.classList.toggle("on", !!eq.enabled);
+}
+
+function applyEQAndRefresh(root) {
+  player.applyEQ(S.settings.eq);
+  saveSettings();
+  syncEqControls(root);
   updateEqUI();
 }
 
@@ -2106,20 +2272,15 @@ function applySettingSideEffects(path, v) {
 }
 
 // ---------- EQ panel ----------
-function toggleEqPanel() {
+function renderEqPanel() {
   const panel = document.getElementById("eqPanel");
-  if (!panel.classList.contains("hidden")) { panel.classList.add("hidden"); return; }
+  if (!panel) return;
   panel.innerHTML = eqBodyHTML(true) + `<div class="eq-foot"><div class="left">
       <button class="text-btn" data-p-act="eq-reset">${esc(t("eq.reset"))}</button>
       <button class="text-btn" data-p-act="eq-save">${esc(t("eq.savePreset"))}</button>
     </div><div class="muted" style="font-size:11px">${esc(t("eq.title"))}</div></div>`;
-  panel.classList.remove("hidden");
-  bindTab("audio", panel, () => toggleEqPanel());
-  // re-bind panel-specific footer buttons
-  panel.querySelectorAll("[data-p-act]").forEach((b) => b.addEventListener("click", () => {
-    const fake = document.createElement("button");
-    fake.dataset.act = b.dataset.pAct;
-    // reuse handler logic directly
+  bindTab("audio", panel, () => renderEqPanel());
+  panel.querySelectorAll("[data-p-act]").forEach((b) => b.addEventListener("click", async () => {
     if (b.dataset.pAct === "eq-reset") {
       S.settings.eq.bands = new Array(10).fill(0);
       S.settings.eq.preamp = 0;
@@ -2127,21 +2288,33 @@ function toggleEqPanel() {
       S.settings.eq.preset = "flat";
       player.applyEQ(S.settings.eq);
       saveSettings();
-      toggleEqPanel(); toggleEqPanel();
+      renderEqPanel();
     } else {
-      promptDlg(t("eq.savePreset"), t("eq.presetName"), t("eq.custom")).then((name) => {
-        if (!name) return;
-        S.settings.eq.custom = S.settings.eq.custom || {};
-        S.settings.eq.custom[name] = [...S.settings.eq.bands];
-        S.settings.eq.preset = "custom:" + name;
-        saveSettings();
-        toast(t("toast.saved"));
-      });
+      const suggested = t("eq.custom") + " " + (Object.keys(S.settings.eq.custom || {}).length + 1);
+      const name = await promptDlg(t("eq.savePreset"), t("eq.presetName"), suggested);
+      if (!name || !name.trim()) return;
+      saveCustomEqPreset(name.trim());
+      renderEqPanel();
+      toast(t("toast.saved"));
     }
   }));
+}
+
+function closeEqPanel() {
+  const panel = document.getElementById("eqPanel");
+  if (panel) panel.classList.add("hidden");
+}
+
+function toggleEqPanel() {
+  const panel = document.getElementById("eqPanel");
+  if (!panel) return;
+  if (!panel.classList.contains("hidden")) { panel.classList.add("hidden"); return; }
+  renderEqPanel();
+  panel.classList.remove("hidden");
   setTimeout(() => {
     const close = (e) => {
-      if (!panel.contains(e.target) && !e.target.closest("#btnEq")) {
+      if (e.target.closest(".backdrop")) return;
+      if (!panel.contains(e.target) && !e.target.closest("#btnEq") && !e.target.closest("#vsEq")) {
         panel.classList.add("hidden");
         document.removeEventListener("mousedown", close);
       }
@@ -2366,9 +2539,10 @@ function openImportDialog() {
         return;
       }
       holder.innerHTML = list.map((sg) => {
-        const label = sg.key === "music" ? t("import.music") : sg.key === "videos" ? t("import.videos") : t("import.downloads");
+        const label = sg.key === "music" ? t("import.music") : sg.key === "pictures" ? t("import.pictures") : sg.key === "videos" ? t("import.videos") : t("import.downloads");
+        const focusIcon = sg.key === "videos" ? "film" : sg.key === "pictures" ? "image" : "folder";
         return `<button class="import-chip ${sg.added ? "added" : ""}" ${sg.added ? "disabled" : ""} data-suggest="${esc(sg.path)}">
-          ${icon(sg.key === "videos" ? "film" : "folder", 16)}
+          ${icon(focusIcon, 16)}
           <span class="chip-text"><b>${esc(label)}</b><small>${esc(sg.path)}</small></span>
           ${sg.added ? `<span class="chip-added">${esc(t("import.added"))}</span>` : ""}
         </button>`;
@@ -2499,6 +2673,11 @@ function attachKeyboard() {
   document.addEventListener("keydown", (e) => {
     const tag = (e.target.tagName || "").toLowerCase();
     if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
+    if (document.querySelector("#modalRoot .backdrop")) return;
+    if (document.getElementById("ctxMenu")) {
+      if (e.key === "Escape") closeMenus();
+      return;
+    }
     if (isPhotoViewerOpen()) return;
     if (selectMode && e.key === "Escape") { exitSelection(); return; }
     if (fullscreen) showFsControls();

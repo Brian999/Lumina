@@ -3,11 +3,11 @@ package config
 import "testing"
 
 func TestVersionAndFirstRunDefaults(t *testing.T) {
-	if AppVersion != "1.1.5" {
-		t.Fatalf("AppVersion = %q, want 1.1.5", AppVersion)
+	if AppVersion != "1.2.0" {
+		t.Fatalf("AppVersion = %q, want 1.2.0", AppVersion)
 	}
-	if AppVersionShort() != "1.1" {
-		t.Fatalf("AppVersionShort() = %q, want 1.1", AppVersionShort())
+	if AppVersionShort() != "1.2" {
+		t.Fatalf("AppVersionShort() = %q, want 1.2", AppVersionShort())
 	}
 	d := DefaultSettings()
 	if d.UIStyle != "win11" {

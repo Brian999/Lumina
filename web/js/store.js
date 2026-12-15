@@ -27,7 +27,7 @@ export function setLibrary(data) {
   S.byId = new Map(S.items.map((i) => [i.id, i]));
   S.playlists = data.playlists || [];
   S.folders = data.folders || [];
-  S.counts = data.counts || countTypes(S.items);
+  S.counts = Object.assign({}, countTypes(S.items), data.counts || {});
 }
 
 export function countTypes(items) {
@@ -124,7 +124,7 @@ export function playlistById(id) {
 
 export function playlistItems(pl) {
   if (!pl) return [];
-  return pl.items.map((id) => itemById(id)).filter(Boolean);
+  return (pl.items || []).map((id) => itemById(id)).filter(Boolean);
 }
 
 export function matchesSearch(it, q) {

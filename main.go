@@ -154,6 +154,9 @@ func main() {
 		okTools = ff.Locate(st.FfmpegPath, "")
 	}
 	if !okTools {
+		okTools = ff.Locate(filepath.Join(paths.ToolsDir, "auto"), "")
+	}
+	if !okTools {
 		okTools = ff.LocateEmbedded(paths.ToolsDir, ffmpegTool, ffprobeTool)
 	}
 	if !okTools {
@@ -164,7 +167,7 @@ func main() {
 			log.Printf("ffmpeg: %s (%s) [%s]", ver, dir, "ok")
 		}
 	} else {
-		log.Printf("ffmpeg not found - playback of non-native formats is disabled until it is installed")
+		log.Printf("ffmpeg not found locally - the media engine will be downloaded automatically")
 	}
 	mgr := media.NewManager(ff, lib, paths)
 	mgr.SetCacheLimit(st.CacheLimitMB)
@@ -188,6 +191,7 @@ func main() {
 	srv.SetBGM(bgmAssets)
 	dlg := &desktopDialogs{}
 	srv.SetDialogs(dlg)
+	srv.EnsureEngine()
 
 	ov := overlay.New()
 	ov.SetEnabled(st.OverlayControls)

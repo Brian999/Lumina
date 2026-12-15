@@ -4,6 +4,9 @@ import (
 	"context"
 	"crypto/sha1"
 	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -47,6 +50,7 @@ func (s *Server) apiBootstrap(w http.ResponseWriter, r *http.Request) {
 			"version": version,
 			"error":   lastErr,
 		},
+		"engine": s.EngineStatus(),
 		"counts": map[string]int{"audio": audio, "video": video, "photo": s.Lib.PhotoCount()},
 		"paths": map[string]string{
 			"config": s.Paths.ConfigDir,
@@ -63,7 +67,27 @@ func (s *Server) apiBootstrap(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) apiSettings(w http.ResponseWriter, r *http.Request) {
 	next := s.Store.Get()
-	if err := decodeJSON(r, &next); err != nil {
+	body, err := io.ReadAll(io.LimitReader(r.Body, 8<<20))
+	if err != nil {
+		writeErr(w, 400, "invalid settings payload: "+err.Error())
+		return
+	}
+	// Clear map-valued custom presets before decoding so deleting a saved
+	// equalizer preset actually removes it instead of merging with old keys.
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(body, &raw); err != nil {
+		writeErr(w, 400, "invalid settings payload: "+err.Error())
+		return
+	}
+	if eqRaw, ok := raw["eq"]; ok {
+		var eqFields map[string]json.RawMessage
+		if json.Unmarshal(eqRaw, &eqFields) == nil {
+			if _, has := eqFields["custom"]; has {
+				next.EQ.Custom = nil
+			}
+		}
+	}
+	if err := json.Unmarshal(body, &next); err != nil {
 		writeErr(w, 400, "invalid settings payload: "+err.Error())
 		return
 	}
@@ -179,6 +203,7 @@ func sanitizeSettings(st config.Settings) config.Settings {
 	}
 	st.EQ.Preamp = clampF(st.EQ.Preamp, -12, 12)
 	st.EQ.Balance = clampF(st.EQ.Balance, -1, 1)
+	st.EQ.Custom = config.CleanEQPresets(st.EQ.Custom)
 	if st.Subtitles.FontSize < 10 {
 		st.Subtitles.FontSize = 10
 	}
@@ -230,7 +255,7 @@ func (s *Server) apiLibrary(w http.ResponseWriter, r *http.Request) {
 		"playlists": playlists,
 		"folders":   folders,
 		"lastScan":  lastScan,
-		"counts":    map[string]int{"audio": audio, "video": video},
+		"counts":    map[string]int{"audio": audio, "video": video, "photo": s.Lib.PhotoCount()},
 	})
 }
 
@@ -336,7 +361,10 @@ func (s *Server) apiCreatePlaylist(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Name string `json:"name"`
 	}
-	_ = decodeJSON(r, &body)
+	if err := decodeJSON(r, &body); err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
 	pl, err := s.Lib.CreatePlaylist(body.Name)
 	if err != nil {
 		writeErr(w, 500, err.Error())
@@ -358,7 +386,11 @@ func (s *Server) apiUpdatePlaylist(w http.ResponseWriter, r *http.Request) {
 	}
 	pl, err := s.Lib.UpdatePlaylist(id, body.Name, body.Items)
 	if err != nil {
-		writeErr(w, 404, err.Error())
+		if errors.Is(err, library.ErrPlaylistNotFound) {
+			writeErr(w, 404, err.Error())
+		} else {
+			writeErr(w, 500, err.Error())
+		}
 		return
 	}
 	s.Broker.Publish("playlists", nil)
@@ -368,7 +400,11 @@ func (s *Server) apiUpdatePlaylist(w http.ResponseWriter, r *http.Request) {
 func (s *Server) apiDeletePlaylist(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if err := s.Lib.DeletePlaylist(id); err != nil {
-		writeErr(w, 500, err.Error())
+		if errors.Is(err, library.ErrPlaylistNotFound) {
+			writeErr(w, 404, err.Error())
+		} else {
+			writeErr(w, 500, err.Error())
+		}
 		return
 	}
 	s.Broker.Publish("playlists", nil)
@@ -727,15 +763,22 @@ func (s *Server) apiSuggestions(w http.ResponseWriter, r *http.Request) {
 	type cand struct{ key, path string }
 	var cands []cand
 	if home != "" {
-		cands = append(cands,
-			cand{"music", filepath.Join(home, "Music")},
-			cand{"videos", filepath.Join(home, "Videos")},
-			cand{"downloads", filepath.Join(home, "Downloads")},
-		)
+		homeCands := []cand{
+			{"music", filepath.Join(home, "Music")},
+			{"videos", filepath.Join(home, "Videos")},
+			{"downloads", filepath.Join(home, "Downloads")},
+		}
+		if pic := picturesDir(); pic != "" {
+			homeCands = append([]cand{{"pictures", pic}}, homeCands...)
+		} else {
+			homeCands = append([]cand{{"pictures", filepath.Join(home, "Pictures")}}, homeCands...)
+		}
+		cands = append(cands, homeCands...)
 	}
 	if oneDrive != "" {
 		cands = append(cands,
 			cand{"music", filepath.Join(oneDrive, "Music")},
+			cand{"pictures", filepath.Join(oneDrive, "Pictures")},
 			cand{"videos", filepath.Join(oneDrive, "Videos")},
 		)
 	}

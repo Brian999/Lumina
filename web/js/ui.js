@@ -1,4 +1,5 @@
 // DOM helpers, icons, dialogs, menus, toasts.
+import { t } from "./i18n.js";
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -144,6 +145,8 @@ export function toast(msg, isError = false) {
   while (root.children.length > 3) root.firstChild.remove();
 }
 
+const modalStack = [];
+
 export function modal({ title = "", body = "", foot = "", onClose, wide = false, className = "" } = {}) {
   const backdrop = document.createElement("div");
   backdrop.className = "backdrop";
@@ -157,25 +160,36 @@ export function modal({ title = "", body = "", foot = "", onClose, wide = false,
       ${foot ? `<div class="modal-foot">${foot}</div>` : ""}
     </div>`;
   document.getElementById("modalRoot").appendChild(backdrop);
+  const entry = { backdrop, close: null };
+  modalStack.push(entry);
   const close = () => {
+    const idx = modalStack.indexOf(entry);
+    if (idx >= 0) modalStack.splice(idx, 1);
     backdrop.remove();
     document.removeEventListener("keydown", onKey, true);
     if (onClose) onClose();
   };
-  const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  entry.close = close;
+  const onKey = (e) => {
+    if (e.key !== "Escape") return;
+    if (modalStack[modalStack.length - 1] !== entry) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    close();
+  };
   document.addEventListener("keydown", onKey, true);
   backdrop.addEventListener("mousedown", (e) => { if (e.target === backdrop) close(); });
   backdrop.querySelector("[data-close]").addEventListener("click", close);
   return { root: backdrop, close, body: backdrop.querySelector(".modal-body") };
 }
 
-export function confirmDlg(title, text, okLabel = "OK", danger = true) {
+export function confirmDlg(title, text, okLabel = "", danger = true) {
   return new Promise((resolve) => {
     const m = modal({
       title,
       body: `<div style="font-size:13.5px;line-height:1.65;color:var(--text-2)">${esc(text)}</div>`,
-      foot: `<button class="btn" data-no>${esc(okLabel === "OK" ? "Cancel" : "Cancel")}</button>
-             <button class="btn ${danger ? "primary" : "primary"}" data-yes>${esc(okLabel)}</button>`,
+      foot: `<button class="btn" data-no>${esc(t("common.cancel"))}</button>
+             <button class="btn primary" data-yes>${esc(okLabel || t("dialog.ok"))}</button>`,
       onClose: () => resolve(false),
     });
     m.root.querySelector("[data-yes]").onclick = () => { resolve(true); m.close(); };
@@ -188,7 +202,7 @@ export function promptDlg(title, label, value = "", placeholder = "") {
     const m = modal({
       title,
       body: `<div class="field"><label>${esc(label)}</label><input class="input" id="pmt" value="${esc(value)}" placeholder="${esc(placeholder)}" /></div>`,
-      foot: `<button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>OK</button>`,
+      foot: `<button class="btn" data-no>${esc(t("common.cancel"))}</button><button class="btn primary" data-yes>${esc(t("dialog.ok"))}</button>`,
       onClose: () => resolve(null),
     });
     const input = m.root.querySelector("#pmt");
@@ -218,7 +232,15 @@ export function contextMenu(x, y, items) {
   const py = Math.min(y, window.innerHeight - r.height - 8);
   el.style.left = px + "px";
   el.style.top = py + "px";
-  setTimeout(() => document.addEventListener("mousedown", closeMenus, { once: true }), 0);
+  // Only close on clicks outside the menu; closing on any mousedown would
+  // remove the menu before its buttons receive the click event.
+  const onDown = (ev) => {
+    if (!el.contains(ev.target)) {
+      document.removeEventListener("mousedown", onDown, true);
+      closeMenus();
+    }
+  };
+  setTimeout(() => document.addEventListener("mousedown", onDown, true), 0);
   return el;
 }
 

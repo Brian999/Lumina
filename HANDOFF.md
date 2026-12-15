@@ -107,7 +107,7 @@ UI 端到端（推荐）：
 ## 4.1.2 界面风格、启动画面与播放条状态
 
 - 界面风格：`uiStyle` 可为 `macos | ubuntu | win11 | vista | win32`（首次启动默认 win11），顶栏调色板按钮 `#btnStyle` 点击循环切换，设置 → 通用也可选择；CSS 通过 `html[data-style="..."]` 覆盖变量与关键组件样式，风格选择写入 settings.json。语言首次启动跟随系统，无法识别时回落 en。
-- 版本：当前 `V1.1.5`（`MAJOR.MINOR.BUILD`，显示前缀 V）；标题栏/窗口标题显示 `Lumina V1.1`；关于页显示完整版本 `V1.1.5` 与构建日期（`AppBuildDate`，`build.ps1` 自动注入当日日期）。每次更新 BUILD+1，功能变化 MINOR+1，大模块变化 MAJOR+1。
+- 版本：当前 `V1.2.0`（`MAJOR.MINOR.BUILD`，显示前缀 V）；标题栏/窗口标题显示 `Lumina V1.2`；关于页显示完整版本 `V1.2.0` 与构建日期（`AppBuildDate`，`build.ps1` 自动注入当日日期）。每次更新 BUILD+1，功能变化 MINOR+1，大模块变化 MAJOR+1。
 - 启动画面：`index.html` 静态 `#splash`（标识、版本、声明摘要、开发者与邮箱），`boot()` 立即 `signalReady()` 显示窗口，约 1.9s 后淡出；`DISCLAIMER.md` 与关于页声明已改为更严谨的“按现状提供 / 责任限制 / 本地处理 / 备份建议”表述。
 - 播放条禁用状态：`updatePlayerUI()` 按 `player.queue.length`、`player.entry`、`player.duration` 自动设置播放/上下一首/分享/全屏按钮 `disabled` 与进度条 `.disabled`，无媒体时呈禁用样式且不可触发。
 - 路由/专辑修复：`albumKey()` 改为 `album:<encodeURIComponent(artist)>|<encodeURIComponent(album)>`，避免 NUL 分隔符在 HTML 属性中变成 U+FFFD 导致专辑点击/播放按钮失效；歌手路由改为 `{name:"artist", artist}`，修复歌手点击无反应。
@@ -178,3 +178,13 @@ git push -u origin master
 3. 先跑 `go test ./...` 和 `-selfcheck` 确认环境。
 4. 开发时用 `-dev` 模式 + Playwright 回归；生产构建用 `build.ps1`。
 5. 大改动前先 `git` 提交，避免丢失当前可发行状态。
+
+
+## 9. V1.2.0 变更摘要
+
+- 媒体引擎：首次启动内置 ffmpeg 自动解压到 `%LOCALAPPDATA%\Lumina\tools`；若内置/本地引擎不可用或用户在设置中点击“重新安装 / 修复”，后台自动下载对应系统架构的最新版 ffmpeg/ffprobe 到 `tools\auto`，校验可执行后热切换并持久化路径；设置页仅显示就绪/进度/重试，无需用户查找文件。支持 `LUMINA_ENGINE_URL` 环境变量覆盖镜像源。
+- 音频与视频共用同一 Web Audio 处理链（10 段均衡器 + 音效空间预设）；视频播放界面右上角新增均衡器按钮，可直接切换音效、内置/自定义均衡器预设并保存新预设。
+- 自定义均衡器预设保存完整参数（10 段曲线、前级、平衡、单声道、限幅器），兼容旧版仅保存频段数组的 settings.json；设置保存接口修复了自定义预设删除后 map 合并残留的问题。
+- 播放列表：修复空列表 API 返回 null、右键菜单被分享菜单覆盖、菜单点击被 mousedown 关闭、播放列表页“+”无效、无法从播放列表移除、超过 8 个列表不可选等问题；新增播放列表随机播放与多种边界校验；补充 Go 单测。
+- 常用位置新增 Windows“图片”（Pictures）已知文件夹（通过注册表解析本地化/OneDrive 重定向路径）。
+- 其他修复：长按多选松手被取消、随机播放关闭 shuffle、视图模式切换无效、行高亮不更新、弹窗按钮本地化与 ESC 层级、RTL 布局镜像、设置中“跟随系统”选项、设置照片计数、关于页文案、Now Playing 全屏按钮状态与单曲循环角标、队列右键菜单、菜单打开时快捷键误触、播放列表长名称省略、选歌搜索无结果提示。

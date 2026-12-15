@@ -1527,3 +1527,33 @@ html[data-style="win11"][data-theme="dark"] .btn.primary,
 html[data-style="win11"][data-theme="dark"] .icon-btn.accent,
 html[data-style="win11"][data-theme="dark"] .play-btn { color: #001526; }
 html[data-style="win11"][data-theme="dark"] .play-btn svg.i-play { fill: currentColor; }
+
+/* Media engine auto-provision progress in Settings */
+.engine-progress { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 7px; max-width: 340px; }
+.engine-progress > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+
+/* Context menus with many playlist entries stay inside the window */
+.menu { max-height: calc(100vh - 24px); overflow-y: auto; }
+
+/* Equalizer panel must be reachable above the fullscreen video stage,
+   while dialogs opened from it stay on top. */
+.eq-panel { z-index: 130; }
+.backdrop { z-index: 250; }
+
+/* Disabled buttons should read as disabled */
+.btn:disabled, .icon-btn:disabled { opacity: .4; pointer-events: none; }
+
+/* List view mode for card grids */
+#content.view-list .grid { grid-template-columns: 1fr !important; }
+#content.view-list .card { flex-direction: row; }
+#content.view-list .album-card, #content.view-list .video { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 12px; }
+#content.view-list .album-card .cover, #content.view-list .video .card-media { width: 72px; height: 72px; min-height: 0; border-radius: 10px; }
+#content.view-list .album-card .cap, #content.view-list .video .cap { padding: 0; }
+
+/* Sidebar playlist names truncate with an ellipsis */
+.side-item { min-width: 0; }
+.side-item > span:not(.si-icon):not(.count):not(.pl-dot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-item .count { flex: none; }
+
+/* RTL: the flex container already lays out right-to-left; do not reverse twice */
+html[dir="rtl"] .body { flex-direction: row; }

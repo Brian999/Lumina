@@ -14,7 +14,7 @@
   <div class="splash-card">
     <img class="splash-logo" src="/logo.svg" alt="" />
     <div class="splash-brand">Lumina</div>
-    <div class="splash-ver" id="splashVer">V1.1.5</div>
+    <div class="splash-ver" id="splashVer">V1.2.0</div>
     <div class="splash-tag" data-i18n="splash.tagline">Photos · Music · Videos — all in one place</div>
     <div class="splash-bar"><span></span></div>
     <div class="splash-notice">
@@ -38,7 +38,7 @@
       <button class="tl tl-min" id="btnMin" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M2.5 5h5"/></svg></button>
       <button class="tl tl-max" id="btnMax" aria-label="Zoom"><svg viewBox="0 0 10 10"><path d="M2.6 5.4L5.4 2.6M2.8 2.8h2.4M2.8 2.8v2.4M7.4 4.6L4.6 7.4M7.2 7.2H4.8M7.2 7.2V4.8"/></svg></button>
     </div>
-    <div class="titlebar-center"><span id="tbTitle">Lumina V1.1</span></div>
+    <div class="titlebar-center"><span id="tbTitle">Lumina V1.2</span></div>
     <div class="titlebar-right" style="--wails-draggable:no-drag">
       <button class="icon-btn ghost" id="btnStyle" data-i18n-title="style.switch">
         <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.4a2 2 0 0 0 1.5-3.25 2 2 0 0 1 1.5-3.25H18a3 3 0 0 0 3-3A8.5 8.5 0 0 0 12 3z"/><circle cx="7.4" cy="11.2" r=".9" fill="currentColor" stroke="none"/><circle cx="9.8" cy="7.3" r=".9" fill="currentColor" stroke="none"/><circle cx="14.2" cy="7.3" r=".9" fill="currentColor" stroke="none"/></svg>
@@ -47,10 +47,10 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.7 5.2 3.7 8.5s-1.3 6.2-3.7 8.5c-2.4-2.3-3.7-5.2-3.7-8.5S9.6 5.8 12 3.5z"/></svg>
       </button>
 
-      <button class="icon-btn ghost" id="btnUrlTop" data-i18n-title="openUrl">
+      <button class="icon-btn ghost" id="btnUrlTop" data-i18n-title="common.openUrl">
         <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.23"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07l1.42-1.42"/></svg>
       </button>
-      <button class="icon-btn ghost" id="btnSettingsTop" data-i18n-title="settings">
+      <button class="icon-btn ghost" id="btnSettingsTop" data-i18n-title="nav.settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.5H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
@@ -65,7 +65,7 @@
         <div class="side-section">
           <div class="side-heading">
             <span data-i18n="nav.playlists">Playlists</span>
-            <button class="mini-btn" id="btnNewPlaylist" data-i18n-title="newPlaylist">+</button>
+            <button class="mini-btn" id="btnNewPlaylist" data-i18n-title="view.newPlaylist">+</button>
           </div>
           <div id="navPlaylists"></div>
         </div>
@@ -86,7 +86,7 @@
     <main class="main" id="main">
       <div class="main-head">
         <div class="head-left">
-          <button class="icon-btn nav-back hidden" id="btnBack" data-i18n-title="back">
+          <button class="icon-btn nav-back hidden" id="btnBack" data-i18n-title="common.back">
             <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
           <h1 id="viewTitle" class="view-title">Home</h1>
@@ -97,13 +97,13 @@
             <input id="searchInput" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="common.search" />
             <button class="search-clear hidden" id="searchClear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
-          <button class="icon-btn" id="btnSort" data-i18n-title="sort">
+          <button class="icon-btn" id="btnSort" data-i18n-title="common.sort">
             <svg viewBox="0 0 24 24"><path d="M4 7h16M6 12h12M9 17h6"/></svg>
           </button>
-          <button class="icon-btn" id="btnViewMode" data-i18n-title="view">
+          <button class="icon-btn" id="btnViewMode" data-i18n-title="common.view">
             <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
           </button>
-          <button class="icon-btn accent" id="btnAddMedia" data-i18n-title="addFolder">
+          <button class="icon-btn accent" id="btnAddMedia" data-i18n-title="nav.addFolder">
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
         </div>
@@ -112,7 +112,7 @@
       <div id="scanBanner" class="scan-banner hidden">
         <div class="scan-text"><span class="spinner"></span><span id="scanLabel">Scanning…</span></div>
         <div class="scan-track"><div id="scanBar" class="scan-bar"></div></div>
-        <button class="text-btn" id="scanCancel" data-i18n="cancel">Cancel</button>
+        <button class="text-btn" id="scanCancel" data-i18n="common.cancel">Cancel</button>
       </div>
 
       <div id="content" class="content"></div>
@@ -120,11 +120,11 @@
 
     <aside class="queue-panel hidden" id="queuePanel">
       <div class="queue-head">
-        <span data-i18n="queue">Up next</span>
+        <span data-i18n="common.queue">Up next</span>
         <button class="icon-btn small" id="btnQueueClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="queue-list" id="queueList"></div>
-      <div class="queue-foot"><button class="text-btn" id="btnQueueClear" data-i18n="clearQueue">Clear</button></div>
+      <div class="queue-foot"><button class="text-btn" id="btnQueueClear" data-i18n="common.clearQueue">Clear</button></div>
     </aside>
   </div>
 
@@ -141,20 +141,20 @@
 
     <div class="player-center">
       <div class="transport">
-        <button class="icon-btn t-btn" id="btnShuffle" data-i18n-title="shuffle">
+        <button class="icon-btn t-btn" id="btnShuffle" data-i18n-title="common.shuffle">
           <svg viewBox="0 0 24 24"><path d="M16 4h4v4"/><path d="M4 20l16-16"/><path d="M16 20h4v-4"/><path d="M4 4l5 5"/><path d="M14 15l6 5"/></svg>
         </button>
-        <button class="icon-btn t-btn" id="btnPrev" data-i18n-title="previous">
+        <button class="icon-btn t-btn" id="btnPrev" data-i18n-title="common.previous">
           <svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5.5L9 12l10 6.5z"/></svg>
         </button>
-        <button class="play-btn" id="btnPlay" data-i18n-title="play">
+        <button class="play-btn" id="btnPlay" data-i18n-title="common.play">
           <svg class="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2l11.2 6.8-11.2 6.8z"/></svg>
           <svg class="i-pause hidden" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></svg>
         </button>
-        <button class="icon-btn t-btn" id="btnNext" data-i18n-title="next">
+        <button class="icon-btn t-btn" id="btnNext" data-i18n-title="common.next">
           <svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5.5L15 12 5 18.5z"/></svg>
         </button>
-        <button class="icon-btn t-btn" id="btnRepeat" data-i18n-title="repeat">
+        <button class="icon-btn t-btn" id="btnRepeat" data-i18n-title="common.repeat">
           <svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>
           <span class="badge hidden" id="repeatOne">1</span>
         </button>
@@ -174,23 +174,23 @@
       <button class="icon-btn" id="btnShare" data-i18n-title="share.share">
         <svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
       </button>
-      <button class="icon-btn" id="btnVisual" data-i18n-title="visualizer">
+      <button class="icon-btn" id="btnVisual" data-i18n-title="common.visualizer">
         <svg viewBox="0 0 24 24"><path d="M4 14v4M8 10v8M12 4v14M16 8v10M20 12v6"/></svg>
       </button>
-      <button class="icon-btn" id="btnEq" data-i18n-title="equalizer">
+      <button class="icon-btn" id="btnEq" data-i18n-title="common.equalizer">
         <svg viewBox="0 0 24 24"><path d="M5 5v6M5 17v2M12 5v2M12 13v6M19 5v10M19 19v0"/><circle cx="5" cy="14" r="2"/><circle cx="12" cy="10.5" r="2"/><circle cx="19" cy="17.5" r="2"/></svg>
       </button>
-      <button class="icon-btn hidden" id="btnSubs" data-i18n-title="subtitles">
+      <button class="icon-btn hidden" id="btnSubs" data-i18n-title="common.subtitles">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4"/></svg>
       </button>
       <div class="volume">
-        <button class="icon-btn" id="btnMute" data-i18n-title="mute">
+        <button class="icon-btn" id="btnMute" data-i18n-title="common.mute">
           <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
           <svg class="i-mute hidden" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
         </button>
         <div class="vol-slider" id="volSlider"><div class="vol-fill" id="volFill"></div><div class="vol-thumb" id="volThumb"></div></div>
       </div>
-      <button class="icon-btn" id="btnQueue" data-i18n-title="queue">
+      <button class="icon-btn" id="btnQueue" data-i18n-title="common.queue">
         <svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7"/><path d="M17 12v7l5-3.5z" fill="currentColor" stroke="none"/></svg>
       </button>
       <button class="icon-btn" id="btnFullscreen" data-i18n-title="player.fullscreen">
@@ -233,7 +233,7 @@
         <button class="icon-btn t-btn" id="npPrev"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5.5L9 12l10 6.5z"/></svg></button>
         <button class="play-btn big" id="npPlay"><svg class="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2l11.2 6.8-11.2 6.8z"/></svg><svg class="i-pause hidden" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></svg></button>
         <button class="icon-btn t-btn" id="npNext"><svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5.5L15 12 5 18.5z"/></svg></button>
-        <button class="icon-btn t-btn" id="npRepeat"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg></button>
+        <button class="icon-btn t-btn" id="npRepeat"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg><span class="badge hidden" id="npRepeatOne">1</span></button>
       </div>
     </div>
   </section>
@@ -248,13 +248,16 @@
         <div class="vs-title" id="vsTitle"></div>
       </div>
       <div class="vs-actions">
-        <button class="icon-btn light" id="vsSubsBtn" data-i18n-title="subtitles">
+        <button class="icon-btn light" id="vsEq" data-i18n-title="common.equalizer">
+          <svg viewBox="0 0 24 24"><path d="M5 5v6M5 17v2M12 5v2M12 13v6M19 5v10M19 19v0"/><circle cx="5" cy="14" r="2"/><circle cx="12" cy="10.5" r="2"/><circle cx="19" cy="17.5" r="2"/></svg>
+        </button>
+        <button class="icon-btn light" id="vsSubsBtn" data-i18n-title="common.subtitles">
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4"/></svg>
         </button>
         <button class="icon-btn light vs-fs-exit" id="vsFsExit" data-i18n-title="player.exitFullscreen">
           <svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
         </button>
-        <button class="icon-btn light" id="vsMin" data-i18n-title="close">
+        <button class="icon-btn light" id="vsMin" data-i18n-title="common.close">
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
@@ -291,7 +294,7 @@
         <button class="tl tl-min" id="pvWinMin" data-i18n-title="photo.minimize"><svg viewBox="0 0 10 10"><path d="M2.5 5h5"/></svg></button>
         <button class="tl tl-max" id="pvWinMax" data-i18n-title="photo.maximize"><svg viewBox="0 0 10 10"><path d="M2.6 5.4L5.4 2.6M2.8 2.8h2.4M2.8 2.8v2.4M7.4 4.6L4.6 7.4M7.2 7.2H4.8M7.2 7.2V4.8"/></svg></button>
       </div>
-      <button class="icon-btn light" id="pvBack" data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="icon-btn light" id="pvBack" data-i18n-title="common.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="pv-title" id="pvTitle"></div>
       <div class="pv-actions">
         <button class="icon-btn light" id="pvZoomOut" title="-"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>

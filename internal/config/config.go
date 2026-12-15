@@ -14,12 +14,12 @@ const (
 	AppName       = "Lumina"
 	legacyAppName = "PrismPlayer"
 	AppTitle      = "Lumina"
-	AppVersion    = "1.1.5" // MAJOR.MINOR.BUILD; see AGENTS.md version rules
+	AppVersion    = "1.2.0" // MAJOR.MINOR.BUILD; see AGENTS.md version rules
 )
 
 // AppBuildDate is the build date shown in About; build.ps1 injects the
 // current date via -ldflags "-X prismplayer/internal/config.AppBuildDate=...".
-var AppBuildDate = "2026-12-15"
+var AppBuildDate = "2026-12-16"
 
 // AppVersionShort returns MAJOR.MINOR (the build field is hidden in titles).
 func AppVersionShort() string {
@@ -40,17 +40,93 @@ const EQBandCount = 10
 // EQFrequencies are the center frequencies of the 10 bands (Hz).
 var EQFrequencies = [EQBandCount]float64{31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000}
 
+// EQPreset is a user-saved equalizer configuration. It accepts the legacy
+// bare band array form when loading older settings files.
+type EQPreset struct {
+	Bands   []float64 `json:"bands"`
+	Preamp  float64   `json:"preamp"`
+	Balance float64   `json:"balance"`
+	Mono    bool      `json:"mono"`
+	Limiter bool      `json:"limiter"`
+}
+
+// UnmarshalJSON accepts both {"bands":..., ...} and the old [..] band array.
+func (p *EQPreset) UnmarshalJSON(data []byte) error {
+	var arr []float64
+	if err := json.Unmarshal(data, &arr); err == nil {
+		p.Bands = arr
+		p.Limiter = true
+		return nil
+	}
+	type raw EQPreset
+	var r raw
+	if err := json.Unmarshal(data, &r); err != nil {
+		return err
+	}
+	*p = EQPreset(r)
+	return nil
+}
+
+// CleanEQPresets normalises and bounds user-saved presets.
+func CleanEQPresets(in map[string]EQPreset) map[string]EQPreset {
+	out := map[string]EQPreset{}
+	if len(in) == 0 {
+		return out
+	}
+	count := 0
+	for name, p := range in {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			continue
+		}
+		if r := []rune(name); len(r) > 60 {
+			name = string(r[:60])
+		}
+		if _, exists := out[name]; !exists && count >= 40 {
+			continue
+		}
+		bands := make([]float64, EQBandCount)
+		copy(bands, p.Bands)
+		for i, v := range bands {
+			if v < -12 {
+				v = -12
+			}
+			if v > 12 {
+				v = 12
+			}
+			bands[i] = v
+		}
+		pre := p.Preamp
+		if pre < -12 {
+			pre = -12
+		}
+		if pre > 12 {
+			pre = 12
+		}
+		bal := p.Balance
+		if bal < -1 {
+			bal = -1
+		}
+		if bal > 1 {
+			bal = 1
+		}
+		out[name] = EQPreset{Bands: bands, Preamp: pre, Balance: bal, Mono: p.Mono, Limiter: p.Limiter}
+		count++
+	}
+	return out
+}
+
 // EQSettings holds the graphic equalizer state.
 type EQSettings struct {
-	Enabled   bool                 `json:"enabled"`
-	Preset    string               `json:"preset"`
-	Preamp    float64              `json:"preamp"`    // dB, -12..12
-	Bands     []float64            `json:"bands"`     // dB, -12..12, len == EQBandCount
-	Balance   float64              `json:"balance"`   // -1 (left) .. 1 (right)
-	Mono      bool                 `json:"mono"`      // downmix to mono
-	Limiter   bool                 `json:"limiter"`   // soft limiter to avoid clipping
-	Normalize bool                 `json:"normalize"` // loudness normalisation (approx)
-	Custom    map[string][]float64 `json:"custom"`    // user saved presets
+	Enabled   bool                `json:"enabled"`
+	Preset    string              `json:"preset"`
+	Preamp    float64             `json:"preamp"`    // dB, -12..12
+	Bands     []float64           `json:"bands"`     // dB, -12..12, len == EQBandCount
+	Balance   float64             `json:"balance"`   // -1 (left) .. 1 (right)
+	Mono      bool                `json:"mono"`      // downmix to mono
+	Limiter   bool                `json:"limiter"`   // soft limiter to avoid clipping
+	Normalize bool                `json:"normalize"` // loudness normalisation (approx)
+	Custom    map[string]EQPreset `json:"custom"`    // user saved presets
 }
 
 // SubtitleSettings holds subtitle presentation preferences.
@@ -354,9 +430,7 @@ func (s *Store) normalise() {
 	if s.settings.RecentlyPlayed == nil {
 		s.settings.RecentlyPlayed = []RecentlyItem{}
 	}
-	if s.settings.EQ.Custom == nil {
-		s.settings.EQ.Custom = map[string][]float64{}
-	}
+	s.settings.EQ.Custom = CleanEQPresets(s.settings.EQ.Custom)
 	if s.settings.EQ.Balance < -1 || s.settings.EQ.Balance > 1 {
 		s.settings.EQ.Balance = 0
 	}
@@ -368,6 +442,7 @@ func (s *Store) Get() Settings {
 	defer s.mu.RUnlock()
 	cp := s.settings
 	cp.EQ.Bands = append([]float64{}, s.settings.EQ.Bands...)
+	cp.EQ.Custom = CleanEQPresets(s.settings.EQ.Custom)
 	cp.RecentlyPlayed = append([]RecentlyItem{}, s.settings.RecentlyPlayed...)
 	return cp
 }
