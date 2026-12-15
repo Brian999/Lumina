@@ -42,6 +42,7 @@ window.__artFail = (img) => {
 };
 import { player, SOUND_PRESETS, SOUND_IDS } from "./player.js";
 import { visualizer, STYLES } from "./visualizer.js";
+import { npAura } from "./npaura.js";
 import { renderSubs } from "./subtitles.js";
 import { setViewRenderer, navigate, back, rerender, onRoute } from "./router.js";
 import { renderView, playList, openItemMenu } from "./views.js";
@@ -178,7 +179,7 @@ function applyBootstrap(b) {
   document.documentElement.dataset.theme = resolveTheme(S.settings.theme);
   applyStyle();
   const sv = document.getElementById("splashVer");
-  if (sv && b.version) sv.textContent = "v" + b.version;
+  if (sv && b.version) sv.textContent = "V" + b.version;
   const dn = document.getElementById("splashDevName");
   if (dn) dn.textContent = /^zh/i.test(S.lang) ? "布龙" : "Brian";
   if (!S.ffmpegOk) setTimeout(() => toast(t("player.ffmpegMissing"), true), 900);
@@ -290,6 +291,13 @@ async function handleOpenPath(p) {
     const kind = VIDEO_EXTS.includes(ext) ? "video" : "audio";
     const entry = entryForFile(p, p.split(/[\\/]/).pop(), kind);
     await player.setQueue([entry], 0, true);
+    if (kind === "audio") {
+      // Opening a single track via file association enters the dedicated
+      // now-playing screen with its reactive background.
+      setNowPlayingOpen(true);
+      npAura.resize();
+      syncVisualizer();
+    }
   } catch (err) {
     toast(err.message, true);
   }
@@ -308,7 +316,7 @@ async function openLoosePhoto(p) {
 function appDisplayTitle() {
   const parts = String((S.boot && S.boot.version) || "").split(".");
   const short = parts.length >= 2 ? parts[0] + "." + parts[1] : "";
-  return t("app.name") + (short ? " " + short : "");
+  return t("app.name") + (short ? " V" + short : "");
 }
 
 function updateStaticI18n() {
@@ -970,6 +978,8 @@ function syncVisualizer() {
   visualizer.setPlaying(!!player.playing);
   visualizer.resize();
   visualizer.refreshPalette();
+  npAura.refreshPalette();
+  npAura.resize();
 }
 
 // ---------- header controls ----------
@@ -1254,6 +1264,7 @@ function setNowPlayingOpen(open) {
   }
   if (open) {
     syncVisualizer();
+    npAura.resize();
     updatePlayerUI();
   }
 }
@@ -1391,7 +1402,7 @@ function openAbout() {
     body: `<div class="about">
       <img class="about-logo" src="/logo.svg" alt="" />
       <div class="about-name">Lumina</div>
-      <div class="about-version">${esc(t("about.version"))} ${esc(version)}</div>
+      <div class="about-version">${esc(t("about.version"))} V${esc(version)}</div>
       <div class="about-build">${esc(t("about.buildDate"))} ${esc(buildDate)}</div>
       <div class="about-free">${esc(t("about.free"))}</div>
       <div class="about-notice">
@@ -1781,7 +1792,7 @@ function tabHTML(id) {
       <div class="set-control"><button class="btn" data-act="open-data">${esc(t("settings.configFolder"))}</button></div>
     </div>
     <div class="set-row"><div><div class="set-label">${esc(t("settings.version"))}</div></div>
-      <div class="set-control"><span class="mono muted">${esc(S.boot?.version || "")}</span></div>
+      <div class="set-control"><span class="mono muted">V${esc(S.boot?.version || "")}</span></div>
     </div>
     <div class="set-row"><div><div class="set-label">${esc(t("settings.about"))}</div><div class="set-desc">${esc(t("settings.aboutText"))}</div></div>
       <div class="set-control"><button class="btn" data-act="about">${esc(t("about.open"))}</button></div></div>`;
@@ -2535,6 +2546,7 @@ function initUI() {
     el.innerHTML = icon(map[el.dataset.icon] || el.dataset.icon, 17);
   });
   applyStaticDark();
+  npAura.attach(document.getElementById("npAura"), document.getElementById("npArtWrap"));
 }
 
 function applyStaticDark() {
@@ -2554,6 +2566,7 @@ window.__prism = {
   settings: () => S.settings,
   shareMenu: openShareMenu,
   photoBgm: photoBgmState,
+  openPath: handleOpenPath,
 };
 
 

@@ -3,6 +3,9 @@ package config
 import "testing"
 
 func TestVersionAndFirstRunDefaults(t *testing.T) {
+	if AppVersion != "1.1.2" {
+		t.Fatalf("AppVersion = %q, want 1.1.2", AppVersion)
+	}
 	if AppVersionShort() != "1.1" {
 		t.Fatalf("AppVersionShort() = %q, want 1.1", AppVersionShort())
 	}

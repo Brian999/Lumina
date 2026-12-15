@@ -298,7 +298,7 @@ func main() {
 	}
 
 	appOptions := &options.App{
-		Title:            "Lumina " + config.AppVersionShort(),
+		Title:            "Lumina V" + config.AppVersionShort(),
 		Width:            winW,
 		Height:           winH,
 		MinWidth:         520,

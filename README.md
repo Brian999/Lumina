@@ -128,7 +128,7 @@ python scripts\musicgen.py
 
 要求：Go 1.27+（go.mod 使用 1.27.5）、WebView2 Runtime（Windows 11 自带）、以及构建用的 `assets\ffmpeg.exe.gz` 与 `assets\ffprobe.exe.gz`（会被 `go:embed` 打入 Lumina.exe，运行时无需外部文件）。
 
-版本号格式为 `MAJOR.MINOR.BUILD`：标题栏/窗口标题显示 `Lumina MAJOR.MINOR`，关于页显示完整版本与构建日期。`build.ps1` 会自动把构建日期写入 `AppBuildDate`；每次更新请按 `AGENTS.md` 规则升级版本号。
+版本号格式为 `MAJOR.MINOR.BUILD`，界面显示时前缀 `V`：标题栏/窗口标题显示 `Lumina VMAJOR.MINOR`，关于页显示完整版本 `VMAJOR.MINOR.BUILD` 与构建日期。`build.ps1` 会自动把构建日期写入 `AppBuildDate`；每次更新请按 `AGENTS.md` 规则升级版本号。
 
 ```powershell
 .\build.ps1

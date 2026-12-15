@@ -25,6 +25,17 @@ export function shuffleList(items) {
 
 function songCount(n) { return t("count.songs", { n }); }
 
+function libraryHero(iconName, title, sub, actions = "") {
+  return `<div class="library-hero">
+    <div class="lh-icon">${icon(iconName, 34)}</div>
+    <div class="lh-meta">
+      <div class="lh-title">${esc(title)}</div>
+      <div class="lh-sub">${esc(sub)}</div>
+      ${actions ? `<div class="lh-actions">${actions}</div>` : ""}
+    </div>
+  </div>`;
+}
+
 function emptyLibrary() {
   return `<div class="empty empty-import">
     <img class="empty-logo" src="/logo.svg" alt="" />
@@ -49,15 +60,18 @@ function bindEmpty(root) {
 
 function songRow(it, idx, list, extra = "") {
   const active = player.entry && player.entry.id === it.id ? " active" : "";
+  const artist = it.artist || t("common.unknownArtist");
+  const byline = [artist, it.album || ""].filter(Boolean).join(" · ");
   return `<div class="row songs-grid${active}" data-idx="${idx}" data-eid="${esc(it.id)}">
     <div class="r-num"><span class="num">${idx + 1}</span><span class="r-play">${icon("play", 13)}</span></div>
-    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+    <div class="r-main">
       ${artRowHTML(it, "r-cover")}
-      <div style="min-width:0">
+      <div class="r-text">
         <div class="r-title">${esc(it.title)}</div>
+        <div class="r-byline">${esc(byline)}</div>
       </div>
     </div>
-    <div class="r-sub">${esc(it.artist || t("common.unknownArtist"))}</div>
+    <div class="r-sub">${esc(artist)}</div>
     <div class="r-sub">${esc(it.album || "—")}</div>
     <div class="r-time">${it.duration ? fmtTime(it.duration) : "—"}</div>
     <div class="r-actions"><button class="icon-btn small" data-more="${esc(it.id)}">${icon("more", 15)}</button></div>
@@ -219,18 +233,23 @@ function viewHome() {
 
 function albumCardForItem(it) {
   const key = albumKey(it);
-  return `<div class="card" data-album="${esc(key)}">
-    ${artHTML({ ...it, art: "" })}
-    <div class="cover-play-btn hidden"></div>
-    <div class="cap"><div class="t">${esc(it.title)}</div><div class="s">${esc(it.artist || "")}</div></div>
+  return `<div class="card album-card" data-album="${esc(key)}">
+    <div class="card-media">
+      ${artHTML({ ...it, art: "" })}
+      <button class="play-hover" data-album-play="${esc(key)}">${icon("play", 14)}</button>
+    </div>
+    <div class="cap"><div class="t">${esc(it.title)}</div><div class="s">${esc(it.artist || t("common.unknownArtist"))}</div></div>
   </div>`;
 }
 
 function albumCard(a) {
-  return `<div class="card" data-album="${esc(a.key)}">
-    ${artHTML({ id: a.firstId, art: a.art, kind: "audio" })}
-    <button class="play-hover" data-album-play="${esc(a.key)}">${icon("play", 14)}</button>
-    <div class="cap"><div class="t">${esc(a.title)}</div><div class="s">${esc(a.artist || "")}</div></div>
+  const meta = [a.artist || t("common.unknownArtist"), a.year ? String(a.year) : ""].filter(Boolean).join(" · ");
+  return `<div class="card album-card" data-album="${esc(a.key)}">
+    <div class="card-media">
+      ${artHTML({ id: a.firstId, art: a.art, kind: "audio" })}
+      <button class="play-hover" data-album-play="${esc(a.key)}">${icon("play", 14)}</button>
+    </div>
+    <div class="cap"><div class="t">${esc(a.title)}</div><div class="s">${esc(meta)}</div></div>
   </div>`;
 }
 
@@ -260,14 +279,24 @@ function viewSongs() {
   if (!S.items.length) return { title: t("view.songs"), html: emptyLibrary(), bind: bindEmpty };
   if (!list.length) return { title: t("view.songs"), html: `<div class="empty"><h3>${esc(t("view.emptySearch"))}</h3></div>` };
 
+  const totalDur = list.reduce((s, it) => s + (it.duration || 0), 0);
+  const sub = `${songCount(list.length)}${totalDur ? " · " + fmtDuration(totalDur) : ""}`;
+  const actions = list.length
+    ? `<button class="btn primary" data-play-all>${icon("play", 14)} ${esc(t("common.playAll"))}</button>
+       <button class="btn" data-shuffle>${icon("shuffle", 14)} ${esc(t("common.shuffle"))}</button>`
+    : "";
   const head = `<div class="list-head songs-grid">
       <div>#</div><div>${esc(t("view.sortTitle"))}</div><div>${esc(t("view.sortArtist"))}</div><div>${esc(t("view.sortAlbum"))}</div><div style="text-align:right">${esc(t("view.sortDuration"))}</div><div></div>
     </div>`;
   const rows = list.map((it, i) => songRow(it, i, list)).join("");
   return {
     title: q ? t("view.searchResults") : t("view.songs"),
-    html: `<div class="list">${head}${rows}</div>`,
-    bind(root) { bindSongRows(root, list); },
+    html: `${libraryHero("note", q ? t("view.searchResults") : t("view.songs"), sub, actions)}<div class="list media-list">${head}${rows}</div>`,
+    bind(root) {
+      bindSongRows(root, list);
+      root.querySelector("[data-play-all]")?.addEventListener("click", () => playList(list, 0));
+      root.querySelector("[data-shuffle]")?.addEventListener("click", () => shuffleList(list));
+    },
   };
 }
 
@@ -277,9 +306,11 @@ function viewAlbums() {
   if (S.search) list = list.filter((a) => (a.title + " " + a.artist).toLowerCase().includes(S.search.toLowerCase()));
   list.sort((a, b) => a.title.localeCompare(b.title));
   if (!S.items.length) return { title: t("view.albums"), html: emptyLibrary(), bind: bindEmpty };
+  const trackTotal = list.reduce((s, a) => s + a.tracks.length, 0);
+  const sub = `${t("count.albums", { n: list.length })} · ${t("count.songs", { n: trackTotal })}`;
   return {
     title: t("view.albums"),
-    html: list.length ? `<div class="grid albums">${list.map(albumCard).join("")}</div>` : `<div class="empty"><h3>${esc(t("view.emptyAlbums"))}</h3></div>`,
+    html: `${libraryHero("disc", t("view.albums"), sub)}${list.length ? `<div class="grid albums media-grid">${list.map(albumCard).join("")}</div>` : `<div class="empty"><h3>${esc(t("view.emptyAlbums"))}</h3></div>`}`,
     bind: bindAlbumCards,
   };
 }
@@ -317,17 +348,15 @@ function viewArtists() {
   let list = artists();
   if (S.search) list = list.filter((a) => a.name.toLowerCase().includes(S.search.toLowerCase()));
   if (!S.items.length) return { title: t("view.artists"), html: emptyLibrary(), bind: bindEmpty };
+  const cards = list.map((a) => `
+      <div class="artist-card" data-artist="${esc(a.name)}">
+        <div class="avatar artist-avatar">${a.art ? `<img src="${esc(a.art)}" loading="lazy" onerror="window.__artFail&&window.__artFail(this)">` : esc((a.name || "?").slice(0, 1).toUpperCase())}</div>
+        <div class="artist-name">${esc(a.name)}</div>
+        <div class="artist-meta">${esc(t("count.albums", { n: a.albums }))} · ${esc(t("count.songs", { n: a.count }))}</div>
+      </div>`).join("");
   return {
     title: t("view.artists"),
-    html: list.length ? `<div class="list">${list.map((a) => `
-      <div class="artist-row" data-artist="${esc(a.name)}">
-        <div class="avatar">${a.art ? `<img src="${esc(a.art)}" onerror="window.__artFail&&window.__artFail(this)">` : esc((a.name || "?").slice(0, 1).toUpperCase())}</div>
-        <div style="min-width:0;flex:1">
-          <div style="font-size:13.5px;font-weight:600">${esc(a.name)}</div>
-          <div style="font-size:11.5px;color:var(--text-2)">${esc(t("count.albums", { n: a.albums }))} · ${esc(t("count.songs", { n: a.count }))}</div>
-        </div>
-        ${icon("chevronRight", 16)}
-      </div>`).join("")}</div>` : `<div class="empty"><h3>${esc(t("common.noResults"))}</h3></div>`,
+    html: list.length ? `${libraryHero("mic", t("view.artists"), t("count.artists", { n: list.length }))}<div class="artist-grid">${cards}</div>` : `<div class="empty"><h3>${esc(t("common.noResults"))}</h3></div>`,
     bind(root) {
       root.querySelectorAll("[data-artist]").forEach((row) => row.addEventListener("click", () => navigate({ name: "artist", artist: row.dataset.artist })));
     },
@@ -368,6 +397,18 @@ function viewArtist(name) {
 }
 
 // ---------- videos ----------
+function videoCardHTML(it, idx) {
+  const meta = it.width && it.height ? `${it.width}×${it.height}` : "";
+  return `<div class="card video media-card" data-eid="${esc(it.id)}" data-video="${idx}">
+    <div class="card-media">
+      ${artHTML({ id: it.id, art: "", kind: "video", hasArt: it.hasArt }, "", "video")}
+      <div class="play-hover">${icon("play", 18)}</div>
+      <div class="badge-dur">${it.duration ? fmtTime(it.duration) : ""}</div>
+    </div>
+    <div class="cap"><div class="t">${esc(it.title)}</div><div class="s">${esc(meta)}</div></div>
+  </div>`;
+}
+
 function viewVideos() {
   let list = videoItems();
   if (S.search) list = list.filter((it) => matchesSearch(it, S.search));
@@ -375,20 +416,20 @@ function viewVideos() {
   if (!list.length) {
     return { title: t("view.videos"), html: S.items.length ? `<div class="empty"><h3>${esc(t("view.emptyVideos"))}</h3></div>` : emptyLibrary(), bind: bindEmpty };
   }
-  const cards = list.map((it, i) => `
-    <div class="card video" data-eid="${esc(it.id)}" data-video="${i}">
-      ${artHTML({ id: it.id, art: "", kind: "video", hasArt: it.hasArt }, "", "video")}
-      <div class="badge-dur">${it.duration ? fmtTime(it.duration) : ""}</div>
-      <div class="play-hover">${icon("play", 16)}</div>
-      <div class="cap"><div class="t">${esc(it.title)}</div><div class="s">${esc(it.width ? it.width + "×" + it.height : "")}</div></div>
-    </div>`).join("");
+  const totalDur = list.reduce((s, it) => s + (it.duration || 0), 0);
+  const sub = `${t("count.videos", { n: list.length })}${totalDur ? " · " + fmtDuration(totalDur) : ""}`;
+  const actions = `<button class="btn primary" data-play-all>${icon("play", 14)} ${esc(t("common.playAll"))}</button>
+    <button class="btn" data-shuffle>${icon("shuffle", 14)} ${esc(t("common.shuffle"))}</button>`;
+  const cards = list.map((it, i) => videoCardHTML(it, i)).join("");
   return {
     title: t("view.videos"),
-    html: `<div class="grid videos">${cards}</div>`,
+    html: `${libraryHero("film", t("view.videos"), sub, actions)}<div class="grid videos media-grid">${cards}</div>`,
     bind(root) {
       root.querySelectorAll("[data-video]").forEach((card) => card.addEventListener("click", () => {
         player.setQueue(entriesFor(list), parseInt(card.dataset.video, 10), true);
       }));
+      root.querySelector("[data-play-all]")?.addEventListener("click", () => player.setQueue(entriesFor(list), 0, true));
+      root.querySelector("[data-shuffle]")?.addEventListener("click", () => shuffleList(list));
     },
   };
 }
@@ -534,10 +575,7 @@ function viewSearch() {
   if (arts.length) html += `<div class="section"><div class="section-head"><h2>${esc(t("view.artists"))}</h2></div><div class="list">${arts.slice(0, 8).map((a) => `
     <div class="artist-row" data-artist="${esc(a.name)}"><div class="avatar">${esc(a.name.slice(0, 1).toUpperCase())}</div>
     <div style="flex:1;font-weight:600">${esc(a.name)}</div>${icon("chevronRight", 16)}</div>`).join("")}</div></div>`;
-  if (vids.length) html += `<div class="section"><div class="section-head"><h2>${esc(t("view.videos"))}</h2></div><div class="grid videos">${vids.slice(0, 6).map((it) => {
-    const idx = videoItems().indexOf(it);
-    return `<div class="card video" data-eid="${esc(it.id)}" data-video="${idx}">${artHTML(it, "", "video")}<div class="badge-dur">${it.duration ? fmtTime(it.duration) : ""}</div><div class="cap"><div class="t">${esc(it.title)}</div></div></div>`;
-  }).join("")}</div></div>`;
+  if (vids.length) html += `<div class="section"><div class="section-head"><h2>${esc(t("view.videos"))}</h2></div><div class="grid videos media-grid">${vids.slice(0, 6).map((it) => videoCardHTML(it, videoItems().indexOf(it))).join("")}</div></div>`;
   if (photos.length) html += `<div class="section"><div class="section-head"><h2>${esc(t("view.photos"))}</h2></div><div class="photo-grid">${photos.slice(0, 12).map((it) => photoCardHTML(it, photos.indexOf(it))).join("")}</div></div>`;
   return {
     title: t("view.searchResults"),
@@ -588,7 +626,7 @@ export function renderView(route) {
   if (viewBtn) viewBtn.classList.toggle("hidden", !["albums", "videos"].includes(route.name));
   const verParts = String((S.boot && S.boot.version) || "").split(".");
   const shortVer = verParts.length >= 2 ? verParts[0] + "." + verParts[1] : "";
-  document.getElementById("tbTitle").textContent = t("app.name") + (shortVer ? " " + shortVer : "");
+  document.getElementById("tbTitle").textContent = t("app.name") + (shortVer ? " V" + shortVer : "");
   return view;
 }
 

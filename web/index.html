@@ -14,7 +14,7 @@
   <div class="splash-card">
     <img class="splash-logo" src="/logo.svg" alt="" />
     <div class="splash-brand">Lumina</div>
-    <div class="splash-ver" id="splashVer">v1.1.1</div>
+    <div class="splash-ver" id="splashVer">V1.1.2</div>
     <div class="splash-tag" data-i18n="splash.tagline">Photos · Music · Videos — all in one place</div>
     <div class="splash-bar"><span></span></div>
     <div class="splash-notice">
@@ -38,7 +38,7 @@
       <button class="tl tl-min" id="btnMin" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M2.5 5h5"/></svg></button>
       <button class="tl tl-max" id="btnMax" aria-label="Zoom"><svg viewBox="0 0 10 10"><path d="M2.6 5.4L5.4 2.6M2.8 2.8h2.4M2.8 2.8v2.4M7.4 4.6L4.6 7.4M7.2 7.2H4.8M7.2 7.2V4.8"/></svg></button>
     </div>
-    <div class="titlebar-center"><span id="tbTitle">Lumina</span></div>
+    <div class="titlebar-center"><span id="tbTitle">Lumina V1.1</span></div>
     <div class="titlebar-right" style="--wails-draggable:no-drag">
       <button class="icon-btn ghost" id="btnStyle" data-i18n-title="style.switch">
         <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.4a2 2 0 0 0 1.5-3.25 2 2 0 0 1 1.5-3.25H18a3 3 0 0 0 3-3A8.5 8.5 0 0 0 12 3z"/><circle cx="7.4" cy="11.2" r=".9" fill="currentColor" stroke="none"/><circle cx="9.8" cy="7.3" r=".9" fill="currentColor" stroke="none"/><circle cx="14.2" cy="7.3" r=".9" fill="currentColor" stroke="none"/></svg>
@@ -203,6 +203,7 @@
   <section class="now-playing hidden" id="nowPlaying">
     <div class="np-bg" id="npBg"></div>
     <div class="np-shade"></div>
+    <canvas class="np-aura" id="npAura"></canvas>
     <div class="np-top">
       <button class="np-back" id="npClose"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span data-i18n="player.library">Library</span></button>
       <button class="np-pill" id="npVizStyle" data-i18n-title="viz.choose"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg><span data-i18n="viz.choose">Visualizer</span></button>
