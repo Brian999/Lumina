@@ -58,8 +58,10 @@ func dpiScale() float64 {
 			}
 		}
 	}
-	if dpi, _, _ := procGetDpiForSystem.Call(); dpi >= 96 {
-		return float64(dpi) / 96.0
+	if procGetDpiForSystem.Find() == nil {
+		if dpi, _, _ := procGetDpiForSystem.Call(); dpi >= 96 {
+			return float64(dpi) / 96.0
+		}
 	}
 	return 1
 }

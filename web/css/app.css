@@ -1506,3 +1506,24 @@ html[data-style="win32"] .artist-card .artist-avatar { border-radius: 0; }
 .detail-art, .detail-art-sm, .pl-art { position: relative; }
 .cover .ph, .cover img { pointer-events: none; }
 .detail-art .ph, .detail-art-sm .ph { position: absolute; inset: 0; }
+
+/* ================= Small-window / high-DPI compatibility ================= */
+@media (max-width: 760px) {
+  .pv-top { gap: 6px; padding: 0 10px; }
+  .pv-title { display: none; }
+  .pv-zoom { display: none; }
+  #pvEffect, #pvInterval { display: none; }
+  .pv-actions { gap: 2px; }
+  .pv-mini-btn { padding: 0 7px; }
+}
+@media (max-width: 560px) {
+  .pv-top { gap: 4px; padding: 0 8px; }
+  .pv-mini-btn { padding: 0 5px; font-size: 11px; }
+  #pvBgmBtn, #pvShare { display: none; }
+}
+
+/* Win11 dark accent controls: use dark glyphs on the light Fluent accent */
+html[data-style="win11"][data-theme="dark"] .btn.primary,
+html[data-style="win11"][data-theme="dark"] .icon-btn.accent,
+html[data-style="win11"][data-theme="dark"] .play-btn { color: #001526; }
+html[data-style="win11"][data-theme="dark"] .play-btn svg.i-play { fill: currentColor; }

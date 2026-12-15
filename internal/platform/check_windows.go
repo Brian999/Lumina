@@ -17,12 +17,24 @@ const (
 	downloadURL  = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 )
 
+// supportedVersion reports whether the host meets the documented minimum:
+// Windows 10 version 1809 (build 17763) or any later Windows release.
+func supportedVersion(major, minor, build uint32) bool {
+	if major > 10 {
+		return true
+	}
+	if major < 10 {
+		return false
+	}
+	return build >= 17763
+}
+
 // Check reports whether the host satisfies Lumina's minimum requirements:
-// Windows 10 or later plus the WebView2 Evergreen runtime.
+// Windows 10 1809+ plus the WebView2 Evergreen runtime.
 func Check() error {
 	major, minor, build := osVersion()
-	if major < 10 {
-		return fmt.Errorf("Lumina 需要 Windows 10 或更高版本 / requires Windows 10 or later (current %d.%d.%d).", major, minor, build)
+	if !supportedVersion(major, minor, build) {
+		return fmt.Errorf("Lumina 需要 Windows 10 1809（内部版本 17763）或更高版本 / requires Windows 10 version 1809 (build 17763) or later (current %d.%d.%d).", major, minor, build)
 	}
 	if !webView2Installed() {
 		return errWebView2
