@@ -87,6 +87,7 @@ type Settings struct {
 	PhotoBgmTrack   string           `json:"photoBgmTrack"`       // single-track id
 	PhotoBgmTracks  []string         `json:"photoBgmTracks"`      // playlist selection (empty = all)
 	PhotoBgmVolume  int              `json:"photoBgmVolume"`      // percent, 0..100
+	UIStyle         string           `json:"uiStyle"`             // macos | ubuntu | win11 | vista | win32
 	RecentlyPlayed  []RecentlyItem   `json:"recentlyPlayed"`
 }
 
@@ -151,6 +152,7 @@ func DefaultSettings() Settings {
 		PhotoBgmTrack:   "serene",
 		PhotoBgmTracks:  []string{},
 		PhotoBgmVolume:  55,
+		UIStyle:         "macos",
 	}
 }
 
@@ -331,6 +333,11 @@ func (s *Store) normalise() {
 		s.settings.PhotoBgmTrack = "serene"
 	}
 	s.settings.PhotoBgmTracks = cleanTrackIDs(s.settings.PhotoBgmTracks)
+	switch s.settings.UIStyle {
+	case "macos", "ubuntu", "win11", "vista", "win32":
+	default:
+		s.settings.UIStyle = "macos"
+	}
 	if s.settings.RecentlyPlayed == nil {
 		s.settings.RecentlyPlayed = []RecentlyItem{}
 	}

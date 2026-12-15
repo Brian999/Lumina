@@ -160,6 +160,11 @@ func sanitizeSettings(st config.Settings) config.Settings {
 		}
 		st.PhotoBgmTracks = out
 	}
+	switch st.UIStyle {
+	case "macos", "ubuntu", "win11", "vista", "win32":
+	default:
+		st.UIStyle = "macos"
+	}
 	if st.VideoFit != "cover" && st.VideoFit != "contain" {
 		st.VideoFit = "contain"
 	}

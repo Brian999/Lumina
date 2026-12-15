@@ -60,7 +60,9 @@ export function albumKey(it) {
   const artist = it.albumArtist || it.artist || "";
   const album = it.album || "";
   if (!album) return "single:" + (it.id || "");
-  return artist + "\u0000" + album;
+  // Printable, collision-free key: encode both parts so the separator can
+  // never collide with metadata and the key survives HTML attributes.
+  return "album:" + encodeURIComponent(artist) + "|" + encodeURIComponent(album);
 }
 
 export function albums() {

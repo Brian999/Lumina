@@ -104,6 +104,14 @@ UI 端到端（推荐）：
 - 设置字段：`photoBgmMode`（off/single/list）、`photoBgmTrack`、`photoBgmTracks`（空=全部）、`photoBgmVolume`（0–100）；查看器音乐按钮弹出面板可切换与勾选，前端 `photos.js` 用隐藏 `<audio id="pvBgmAudio">` 播放，带淡入淡出、单曲/多曲循环、暂停恢复与状态行高亮。
 - 测试要点：`window.__prism.photoBgm()` 可查看当前模式/曲目/时间/音量；修改 `pvBgmAudio.currentTime = duration - 0.3` 可验证多曲自动切歌。
 
+## 4.1.2 界面风格、启动画面与播放条状态
+
+- 界面风格：`uiStyle` 可为 `macos | ubuntu | win11 | vista | win32`（默认 macos），顶栏调色板按钮 `#btnStyle` 点击循环切换，设置 → 通用也可选择；CSS 通过 `html[data-style="..."]` 覆盖变量与关键组件样式，风格选择写入 settings.json。
+- 启动画面：`index.html` 静态 `#splash`（标识、版本、声明摘要、开发者与邮箱），`boot()` 立即 `signalReady()` 显示窗口，约 1.9s 后淡出；`DISCLAIMER.md` 与关于页声明已改为更严谨的“按现状提供 / 责任限制 / 本地处理 / 备份建议”表述。
+- 播放条禁用状态：`updatePlayerUI()` 按 `player.queue.length`、`player.entry`、`player.duration` 自动设置播放/上下一首/分享/全屏按钮 `disabled` 与进度条 `.disabled`，无媒体时呈禁用样式且不可触发。
+- 路由/专辑修复：`albumKey()` 改为 `album:<encodeURIComponent(artist)>|<encodeURIComponent(album)>`，避免 NUL 分隔符在 HTML 属性中变成 U+FFFD 导致专辑点击/播放按钮失效；歌手路由改为 `{name:"artist", artist}`，修复歌手点击无反应。
+- 语言菜单修复：`openLanguageMenu()` 的 outside `mousedown` 监听在菜单关闭时正确清理（并处理旧监听），修复第一次切换后再次点击语言无反应；`scripts/translate.mjs` 补齐 37 种语言缺失键。
+
 ## 4.2 分享与文件关联
 
 - 分享：`internal/share` 使用 Win32 CF_HDROP 把文件放入剪贴板，文本链接用 CF_UNICODETEXT；入口在条目右键菜单、播放条分享按钮、照片查看器。
@@ -112,7 +120,7 @@ UI 端到端（推荐）：
 
 ## 5. 当前状态（2026-12-15）
 
-已完成：单文件构建（含 6 首内嵌 BGM，EXE 约 70.7 MB）、内嵌 ffmpeg/ffprobe、37 语言、托盘+后台播放、悬浮播放控件（透明度/关闭开关）、全屏（覆盖任务栏、控件自动隐藏）、媒体库长按多选移除（不删磁盘/隐藏列表/恢复）、16 种音效环境、URL 网页内嵌媒体解析、目录封面回退、Windows 10/WebView2 预检、后台低优先级扫描、照片查看器（窗口控制/全屏/slideshow 全屏与控件自动隐藏/特效记忆）、幻灯片 BGM（静音/单曲/多曲循环、音量、暂停恢复与持久化；6 首 AI 合成中国古乐器曲目内嵌）、关于页开发者信息与免责声明（中文环境显示“布龙”，其它语言显示“Brian”）、简易安装包 `dist\Lumina-Setup.exe`。
+已完成：单文件构建（含 6 首内嵌 BGM，EXE 约 70.7 MB）、内嵌 ffmpeg/ffprobe、37 语言、托盘+后台播放、悬浮播放控件（透明度/关闭开关）、全屏（覆盖任务栏、控件自动隐藏）、媒体库长按多选移除（不删磁盘/隐藏列表/恢复）、16 种音效环境、URL 网页内嵌媒体解析、目录封面回退、Windows 10/WebView2 预检、后台低优先级扫描、照片查看器（窗口控制/全屏/slideshow 全屏与控件自动隐藏/特效记忆）、幻灯片 BGM（静音/单曲/多曲循环、音量、暂停恢复与持久化；6 首 AI 合成中国古乐器曲目内嵌）、关于页开发者信息与免责声明（中文环境显示“布龙”，其它语言显示“Brian”）、简易安装包 `dist\Lumina-Setup.exe`、界面风格切换（macOS/Ubuntu 26.04 Wanyer/Windows 11/Vista/3.2）、启动 Splash 与完善声明、播放条无媒体禁用态、专辑/歌手入口与语言菜单修复。
 
 稳定性/性能加固：`winstate` 回调只注册一次（修复长时间运行崩溃）；日志写入 `%LOCALAPPDATA%\Lumina\logs\lumina.log`（4 MB 截断）；HTTP panic recover 中间件与前端错误上报 `/api/client-log`；扫描并发按 CPU 2–8 自适应；照片 ffmpeg 渲染并发 2–4 自适应且可随请求取消；配置保存重命名重试；低内存时跳过预加载并在关闭查看器时清缓存。
 

@@ -113,7 +113,7 @@ function persistAuto() {
 
 async function main() {
   const queue = [...LANGS];
-  const workers = Array.from({ length: 8 }, async () => {
+  const workers = Array.from({ length: 12 }, async () => {
     while (queue.length) {
       const [id, code] = queue.shift();
       const fresh = await translateLang(id, code);

@@ -3228,6 +3228,111 @@ Object.assign(it, {
   "bgm.festive.title": "Leone d’oro", "bgm.festive.sub": "Suona · Gong · Guzheng"
 });
 
+Object.assign(en, {
+  "style.switch": "Interface style (click to cycle)",
+  "style.macos": "macOS", "style.ubuntu": "Ubuntu 26.04 Wanyer", "style.win11": "Windows 11", "style.vista": "Windows Vista", "style.win32": "Windows 3.2",
+  "style.changed": "Interface style: {name}", "settings.uiStyle": "Interface style",
+  "splash.tagline": "Photos · Music · Videos — all in one place",
+  "splash.freeTitle": "Free & AI-generated", "splash.freeText": "Free to use and share; generated with AI.",
+  "splash.localTitle": "Local-first & private", "splash.localText": "Your media stays on this device.",
+  "splash.legalTitle": "Provided “as is”", "splash.legalText": "See About for the full notice before use.",
+  "about.noticeTitle": "Notice",
+  "about.ai": "Lumina is generated and maintained with AI assistance and is provided on an “as is” and “as available” basis.",
+  "about.privacy": "Your media is processed locally on this device; Lumina does not upload your media files.",
+  "about.disclaimer": "To the maximum extent permitted by applicable law, the developer makes no warranties, express or implied, and is not liable for any indirect, incidental, special, or consequential loss arising from the use of, or inability to use, this software. Nothing in this notice excludes or limits any liability or right that cannot be excluded or limited under applicable law. Please back up important media and comply with the laws that apply to you."
+});
+Object.assign(zhCN, {
+  "style.switch": "界面风格（点击切换）",
+  "style.macos": "macOS 风格", "style.ubuntu": "Ubuntu 26.04 Wanyer 风格", "style.win11": "Windows 11 系统风格", "style.vista": "Windows Vista 风格", "style.win32": "Windows 3.2 风格",
+  "style.changed": "界面风格：{name}", "settings.uiStyle": "界面风格",
+  "splash.tagline": "照片 · 音乐 · 视频，一站式媒体库",
+  "splash.freeTitle": "免费 · AI 生成", "splash.freeText": "可自由使用与分发，由 AI 辅助生成。",
+  "splash.localTitle": "本地处理 · 隐私友好", "splash.localText": "媒体文件仅在本机处理，不会上传。",
+  "splash.legalTitle": "按“现状”提供", "splash.legalText": "使用前请阅读“关于”中的完整声明。",
+  "about.noticeTitle": "使用声明",
+  "about.ai": "Lumina 由 AI 辅助生成与维护，并按“现状”及“现有”状态提供。",
+  "about.privacy": "您的媒体文件仅在本机处理，Lumina 不会上传您的媒体文件。",
+  "about.disclaimer": "在适用法律允许的最大范围内，开发者不对本软件作出任何明示或默示的保证，亦不对因使用或无法使用本软件而产生的间接、附带、特殊或后果性损失承担责任。本声明不排除或限制依适用法律不得排除或限制的责任。请自行备份重要媒体，并遵守适用于您的法律法规。"
+});
+Object.assign(zhTW, {
+  "style.switch": "介面風格（點擊切換）",
+  "style.macos": "macOS 風格", "style.ubuntu": "Ubuntu 26.04 Wanyer 風格", "style.win11": "Windows 11 系統風格", "style.vista": "Windows Vista 風格", "style.win32": "Windows 3.2 風格",
+  "style.changed": "介面風格：{name}", "settings.uiStyle": "介面風格",
+  "splash.tagline": "照片 · 音樂 · 影片，一站式媒體庫",
+  "splash.freeTitle": "免費 · AI 生成", "splash.freeText": "可自由使用與散布，由 AI 輔助生成。",
+  "splash.localTitle": "本機處理 · 隱私友善", "splash.localText": "媒體檔案僅在本機處理，不會上傳。",
+  "splash.legalTitle": "按「現狀」提供", "splash.legalText": "使用前請閱讀「關於」中的完整聲明。",
+  "about.noticeTitle": "使用聲明",
+  "about.ai": "Lumina 由 AI 輔助生成與維護，並按「現狀」及「現有」狀態提供。",
+  "about.privacy": "您的媒體檔案僅在本機處理，Lumina 不會上傳您的媒體檔案。",
+  "about.disclaimer": "在適用法律允許的最大範圍內，開發者不對本軟體作出任何明示或默示的保證，亦不對因使用或無法使用本軟體而產生的間接、附帶、特殊或後果性損失承擔責任。本聲明不排除或限制依適用法律不得排除或限制的責任。請自行備份重要媒體，並遵守適用於您的法律法規。"
+});
+Object.assign(ja, {
+  "style.switch": "インターフェーススタイル（クリックで切替）",
+  "style.macos": "macOS", "style.ubuntu": "Ubuntu 26.04 Wanyer", "style.win11": "Windows 11", "style.vista": "Windows Vista", "style.win32": "Windows 3.2",
+  "style.changed": "インターフェーススタイル：{name}", "settings.uiStyle": "インターフェーススタイル",
+  "splash.tagline": "写真 · 音楽 · 動画をひとつに",
+  "splash.freeTitle": "無料・AI 生成", "splash.freeText": "自由に使用・共有できます。AI により生成。",
+  "splash.localTitle": "ローカル処理・プライバシー", "splash.localText": "メディアはこの端末内で処理され、アップロードされません。",
+  "splash.legalTitle": "現状のまま提供", "splash.legalText": "ご利用前に「About」の声明をご確認ください。",
+  "about.noticeTitle": "ご利用にあたって",
+  "about.ai": "Lumina は AI の支援により生成・保守されており、「現状のまま」提供されます。",
+  "about.privacy": "メディアファイルはこの端末内で処理され、Lumina がアップロードすることはありません。",
+  "about.disclaimer": "適用法の許す最大限の範囲で、開発者は本ソフトウェアについて明示・黙示を問わずいかなる保証も行わず、本ソフトウェアの使用または使用不能により生じた間接的・付随的・特別・結果的損害について責任を負いません。適用法により除外・制限できない責任は、本声明により除外・制限されません。重要なメディアはバックアップし、適用される法令を遵守してください。"
+});
+Object.assign(ko, {
+  "style.switch": "인터페이스 스타일(클릭하여 전환)",
+  "style.macos": "macOS", "style.ubuntu": "Ubuntu 26.04 Wanyer", "style.win11": "Windows 11", "style.vista": "Windows Vista", "style.win32": "Windows 3.2",
+  "style.changed": "인터페이스 스타일: {name}", "settings.uiStyle": "인터페이스 스타일",
+  "splash.tagline": "사진 · 음악 · 동영상을 한곳에서",
+  "splash.freeTitle": "무료 · AI 생성", "splash.freeText": "자유롭게 사용·배포할 수 있으며 AI로 생성되었습니다.",
+  "splash.localTitle": "로컬 처리 · 개인정보 보호", "splash.localText": "미디어는 이 기기에서만 처리되며 업로드되지 않습니다.",
+  "splash.legalTitle": "있는 그대로 제공", "splash.legalText": "사용 전에 About의 전체 고지를 확인하세요.",
+  "about.noticeTitle": "사용 고지",
+  "about.ai": "Lumina는 AI의 도움으로 생성·유지되며 '있는 그대로' 제공됩니다.",
+  "about.privacy": "미디어 파일은 이 기기에서만 처리되며 Lumina는 업로드하지 않습니다.",
+  "about.disclaimer": "적용 법률이 허용하는 최대 범위에서 개발자는 본 소프트웨어에 대해 명시적·묵시적 보증을 하지 않으며, 사용 또는 사용 불능으로 인한 간접·부수·특별·결과적 손실에 대해 책임지지 않습니다. 적용 법률상 배제·제한할 수 없는 책임은 본 고지로 배제·제한되지 않습니다. 중요한 미디어는 백업하고 관련 법규를 준수하세요."
+});
+Object.assign(de, {
+  "style.switch": "Oberflächenstil (klicken zum Wechseln)",
+  "style.macos": "macOS", "style.ubuntu": "Ubuntu 26.04 Wanyer", "style.win11": "Windows 11", "style.vista": "Windows Vista", "style.win32": "Windows 3.2",
+  "style.changed": "Oberflächenstil: {name}", "settings.uiStyle": "Oberflächenstil",
+  "splash.tagline": "Fotos · Musik · Videos an einem Ort",
+  "splash.freeTitle": "Kostenlos & KI-erzeugt", "splash.freeText": "Frei nutzbar und teilbar; mit KI erstellt.",
+  "splash.localTitle": "Lokal & privat", "splash.localText": "Ihre Medien bleiben auf diesem Gerät.",
+  "splash.legalTitle": "Wie besehen", "splash.legalText": "Bitte vor der Nutzung den Hinweis unter „About“ lesen.",
+  "about.noticeTitle": "Hinweis",
+  "about.ai": "Lumina wird mit KI-Unterstützung erstellt und gepflegt und „wie besehen“ bereitgestellt.",
+  "about.privacy": "Ihre Medien werden lokal auf diesem Gerät verarbeitet; Lumina lädt keine Mediendateien hoch.",
+  "about.disclaimer": "Soweit nach geltendem Recht zulässig, übernimmt der Entwickler keine Gewährleistung, weder ausdrücklich noch stillschweigend, und haftet nicht für mittelbare, zufällige, besondere oder Folgeschäden aus der Nutzung oder Nichtnutzbarkeit dieser Software. Dieser Hinweis schließt keine Haftung aus, die nach geltendem Recht nicht ausgeschlossen werden kann. Sichern Sie wichtige Medien und beachten Sie die für Sie geltenden Gesetze."
+});
+Object.assign(fr, {
+  "style.switch": "Style d’interface (cliquez pour changer)",
+  "style.macos": "macOS", "style.ubuntu": "Ubuntu 26.04 Wanyer", "style.win11": "Windows 11", "style.vista": "Windows Vista", "style.win32": "Windows 3.2",
+  "style.changed": "Style d’interface : {name}", "settings.uiStyle": "Style d’interface",
+  "splash.tagline": "Photos · Musique · Vidéos au même endroit",
+  "splash.freeTitle": "Gratuit & généré par IA", "splash.freeText": "Libre d’utilisation et de partage ; généré par IA.",
+  "splash.localTitle": "Local et privé", "splash.localText": "Vos médias restent sur cet appareil.",
+  "splash.legalTitle": "Fourni « tel quel »", "splash.legalText": "Consultez la notice complète dans À propos avant utilisation.",
+  "about.noticeTitle": "Notice",
+  "about.ai": "Lumina est généré et maintenu avec l’aide de l’IA et fourni « tel quel ».",
+  "about.privacy": "Vos médias sont traités localement sur cet appareil ; Lumina ne téléverse pas vos fichiers.",
+  "about.disclaimer": "Dans la mesure maximale permise par la loi applicable, le développeur ne fournit aucune garantie, expresse ou implicite, et n’est pas responsable des pertes indirectes, accessoires, spéciales ou consécutives résultant de l’utilisation ou de l’impossibilité d’utiliser ce logiciel. La présente notice n’exclut aucune responsabilité qui ne peut être exclue en vertu de la loi applicable. Sauvegardez vos médias importants et respectez les lois applicables."
+});
+Object.assign(it, {
+  "style.switch": "Stile interfaccia (clic per cambiare)",
+  "style.macos": "macOS", "style.ubuntu": "Ubuntu 26.04 Wanyer", "style.win11": "Windows 11", "style.vista": "Windows Vista", "style.win32": "Windows 3.2",
+  "style.changed": "Stile interfaccia: {name}", "settings.uiStyle": "Stile interfaccia",
+  "splash.tagline": "Foto · Musica · Video in un unico posto",
+  "splash.freeTitle": "Gratuito e generato con IA", "splash.freeText": "Libero da usare e condividere; generato con IA.",
+  "splash.localTitle": "Locale e privato", "splash.localText": "I tuoi contenuti restano su questo dispositivo.",
+  "splash.legalTitle": "Fornito così com’è", "splash.legalText": "Consulta l’avviso completo in Informazioni prima dell’uso.",
+  "about.noticeTitle": "Avviso",
+  "about.ai": "Lumina è generato e mantenuto con il supporto dell’IA e fornito così com’è.",
+  "about.privacy": "I tuoi contenuti vengono elaborati localmente; Lumina non carica i tuoi file.",
+  "about.disclaimer": "Nella misura massima consentita dalla legge applicabile, lo sviluppatore non fornisce garanzie, esplicite o implicite, e non è responsabile per perdite indirette, accessorie, speciali o consequenziali derivanti dall’uso o dall’impossibilità di usare questo software. Il presente avviso non esclude responsabilità che non possono essere escluse per legge. Esegui il backup dei contenuti importanti e rispetta le leggi applicabili."
+});
+
 const DICTS = { en, "zh-CN": zhCN, "zh-TW": zhTW, ja, ko, de, fr, it };
 for (const [id, dict] of Object.entries(AUTO)) {
   DICTS[id] = Object.assign({}, dict, DICTS[id] || {});

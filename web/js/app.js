@@ -6,6 +6,9 @@ import { $, $$, icon, esc, fmtTime, fmtBytes, fmtDate, artHTML, toast, modal, pr
 
 import { openPhotoViewer, isPhotoViewerOpen, photoBgmState } from "./photos.js";
 
+const SPLASH_START = performance.now();
+const SPLASH_MIN_MS = 1900;
+
 const VIDEO_EXTS = ["mp4","m4v","mkv","avi","mov","wmv","flv","webm","ts","m2ts","mts","mpg","mpeg","vob","rmvb","rm","3gp","ogv","asf","divx","f4v","mxf"];
 const PHOTO_EXTS = ["jpg","jpeg","jpe","jfif","png","webp","gif","bmp","tif","tiff","svg","avif","heic","heif","ico","psd","psb","dng","cr2","cr3","nef","arw","orf","rw2","pef","raf","srw","x3f","3fr","erf","kdc","mrw","nrw","rwl","sr2","srf","dcr","iiq"];
 
@@ -65,10 +68,14 @@ let scanTimer = null;
 
 // ---------- boot ----------
 async function boot() {
-  try {    const b = await api.bootstrap();
+  // Show the window as soon as the first frame (the static splash) is ready.
+  signalReady();
+  try {
+    const b = await api.bootstrap();
     applyBootstrap(b);
   } catch (err) {
     document.getElementById("content").innerHTML = `<div class="empty"><h3>Cannot reach the player service</h3><p>${esc(err.message)}</p></div>`;
+    dismissSplash(true);
     return;
   }
   initUI();
@@ -130,19 +137,30 @@ async function boot() {
   attachVisualizer();
   native.onFileDrop(handleDrop);
   applyTheme();
+  applyStyle();
   setInterval(() => pushOverlayState(), 500);
   pushOverlayState(true);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) syncVisualizer(); });
-  signalReady();
+  dismissSplash();
 }
 
-// signalReady asks the desktop host to reveal the window once boot has rendered
-// its first frame, so the user never sees the empty WebView surface.
+// signalReady asks the desktop host to reveal the window once the first frame
+// (static splash) has painted, so the user never sees an empty WebView surface.
 function signalReady() {
   const go = () => api.ready().catch(() => {});
   // requestAnimationFrame is throttled while the window is hidden, so a timer
   // is used instead; the first paint happens before the host shows the window.
   setTimeout(go, 40);
+}
+
+function dismissSplash(immediate = false) {
+  const sp = document.getElementById("splash");
+  if (!sp || sp.classList.contains("splash-out")) return;
+  const wait = immediate ? 0 : Math.max(0, SPLASH_MIN_MS - (performance.now() - SPLASH_START));
+  setTimeout(() => {
+    sp.classList.add("splash-out");
+    setTimeout(() => sp.remove(), 520);
+  }, wait);
 }
 
 function applyBootstrap(b) {
@@ -158,6 +176,11 @@ function applyBootstrap(b) {
     S.settings.visualizerStyle = visualizer.setStyle(S.settings.visualizerStyle);
   }
   document.documentElement.dataset.theme = resolveTheme(S.settings.theme);
+  applyStyle();
+  const sv = document.getElementById("splashVer");
+  if (sv && b.version) sv.textContent = "v" + b.version;
+  const dn = document.getElementById("splashDevName");
+  if (dn) dn.textContent = /^zh/i.test(S.lang) ? "布龙" : "Brian";
   if (!S.ffmpegOk) setTimeout(() => toast(t("player.ffmpegMissing"), true), 900);
 }
 
@@ -286,7 +309,16 @@ function updateStaticI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+  updateStyleButton();
   document.title = t("app.name") + " — " + t("view.home");
+}
+
+function updateStyleButton() {
+  const id = currentUIStyle();
+  const b = document.getElementById("btnStyle");
+  if (!b) return;
+  b.title = t("style.switch") + " · " + t("style." + id);
+  b.setAttribute("aria-label", b.title);
 }
 
 function langLabel(id) {
@@ -309,6 +341,33 @@ function applyTheme() {
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { document.documentElement.dataset.theme = resolveTheme("system"); });
     } catch {}
   }
+}
+
+// ---------- interface styles ----------
+const UI_STYLES = ["macos", "ubuntu", "win11", "vista", "win32"];
+
+function currentUIStyle() {
+  const s = S.settings && S.settings.uiStyle;
+  return UI_STYLES.includes(s) ? s : "macos";
+}
+
+function applyStyle() {
+  const id = currentUIStyle();
+  document.documentElement.dataset.style = id;
+  const b = document.getElementById("btnStyle");
+  if (b) {
+    b.title = t("style.switch") + " · " + t("style." + id);
+    b.setAttribute("aria-label", b.title);
+  }
+}
+
+function cycleStyle() {
+  const cur = currentUIStyle();
+  const next = UI_STYLES[(UI_STYLES.indexOf(cur) + 1) % UI_STYLES.length];
+  S.settings.uiStyle = next;
+  applyStyle();
+  saveSettingsDebounced();
+  toast(t("style.changed", { name: t("style." + next) }));
 }
 
 // ---------- nav ----------
@@ -438,6 +497,20 @@ function updatePlayerUI() {
   }
 
   const playing = player.playing;
+  const hasQueue = player.queue.length > 0;
+  for (const id of ["btnPlay", "npPlay", "vsPlay", "btnPrev", "npPrev", "vsPrev", "btnNext", "npNext", "vsNext"]) {
+    const b = document.getElementById(id);
+    if (b) b.disabled = !hasQueue;
+  }
+  const fsBtn = document.getElementById("btnFullscreen");
+  if (fsBtn) fsBtn.disabled = !player.entry;
+  const shareBtn = document.getElementById("btnShare");
+  if (shareBtn) shareBtn.disabled = !player.entry;
+  const seekable = !!(player.entry && player.duration > 0 && !player.live);
+  for (const id of ["seekBar", "npSeek", "vsSeek"]) {
+    const s = document.getElementById(id);
+    if (s) s.classList.toggle("disabled", !seekable);
+  }
   for (const [playSel, pauseSel] of [["#btnPlay .i-play", "#btnPlay .i-pause"], ["#npPlay .i-play", "#npPlay .i-pause"], ["#vsPlay .i-play", "#vsPlay .i-pause"]]) {
     const p = $(playSel), q = $(pauseSel);
     if (p) p.classList.toggle("hidden", playing);
@@ -896,6 +969,7 @@ function syncVisualizer() {
 // ---------- header controls ----------
 function attachHeaderControls() {
   document.getElementById("btnSettings")?.addEventListener("click", () => openSettings());
+  document.getElementById("btnStyle")?.addEventListener("click", cycleStyle);
   document.getElementById("btnLang")?.addEventListener("click", (e) => { e.stopPropagation(); openLanguageMenu(); });
   document.getElementById("btnSettingsTop")?.addEventListener("click", () => openSettings());
   document.getElementById("btnAddFolder")?.addEventListener("click", () => openImportDialog());
@@ -994,7 +1068,7 @@ function bindSeek(el, onSeek) {
     return clamp((clientX - r.left) / r.width, 0, 1);
   };
   el.addEventListener("pointerdown", (e) => {
-    if (player.live) return;
+    if (player.live || el.classList.contains("disabled")) return;
     dragging = true;
     el.classList.add("dragging");
     try { el.setPointerCapture(e.pointerId); } catch {}
@@ -1015,7 +1089,7 @@ function bindSeek(el, onSeek) {
   });
   el.addEventListener("pointercancel", () => { dragging = false; el.classList.remove("dragging"); });
   el.addEventListener("click", (e) => {
-    if (player.live) return;
+    if (player.live || el.classList.contains("disabled")) return;
     const dur = player.duration || 0;
     if (dur <= 0) return;
     onSeek(pct(e.clientX) * dur);
@@ -1313,7 +1387,9 @@ function openAbout() {
       <div class="about-version">${esc(t("about.version"))} ${esc(version)}</div>
       <div class="about-free">${esc(t("about.free"))}</div>
       <div class="about-notice">
+        <div class="about-notice-title">${esc(t("about.noticeTitle"))}</div>
         <div>${esc(t("about.ai"))}</div>
+        <div>${esc(t("about.privacy"))}</div>
         <div>${esc(t("about.disclaimer"))}</div>
       </div>
       <div class="about-dev">
@@ -1361,6 +1437,13 @@ function openLanguageMenu() {
   panel.style.top = anchor.bottom + 8 + "px";
   const list = panel.querySelector("#langList");
   const current = S.settings.language || "";
+  let outside = null;
+  const cleanupOutside = () => {
+    if (outside) {
+      document.removeEventListener("mousedown", outside);
+      outside = null;
+    }
+  };
   const draw = (q = "") => {
     const query = q.toLowerCase();
     const items = [{ id: "", native: t("settings.followSystem"), en: languageName((S.boot && S.boot.systemLang) || "en") }]
@@ -1372,8 +1455,10 @@ function openLanguageMenu() {
     </button>`).join("");
     list.querySelectorAll("[data-lang-id]").forEach((b) => {
       b.addEventListener("click", () => {
-        applyLanguage(b.dataset.langId);
+        cleanupOutside();
+        const id = b.dataset.langId;
         closeMenus();
+        applyLanguage(id);
       });
     });
   };
@@ -1381,10 +1466,14 @@ function openLanguageMenu() {
   panel.querySelector("#langFilter").addEventListener("input", (e) => draw(e.target.value));
   setTimeout(() => panel.querySelector("#langFilter")?.focus(), 30);
   setTimeout(() => {
-    const outside = (e) => {
-      if (!panel.contains(e.target) && !e.target.closest("#btnLang")) {
+    outside = (e) => {
+      if (!panel.isConnected) {
+        cleanupOutside();
+        return;
+      }
+      if (!panel.contains(e.target) && !(e.target.closest && e.target.closest("#btnLang"))) {
+        cleanupOutside();
         closeMenus();
-        document.removeEventListener("mousedown", outside);
       }
     };
     document.addEventListener("mousedown", outside);
@@ -1558,6 +1647,11 @@ function tabHTML(id) {
           <option value="system" ${st.theme === "system" ? "selected" : ""}>${esc(t("settings.themeSystem"))}</option>
           <option value="dark" ${st.theme === "dark" ? "selected" : ""}>${esc(t("settings.themeDark"))}</option>
           <option value="light" ${st.theme === "light" ? "selected" : ""}>${esc(t("settings.themeLight"))}</option>
+        </select></div>
+      </div>
+      <div class="set-row"><div><div class="set-label">${esc(t("settings.uiStyle"))}</div><div class="set-desc">${esc(t("style.switch"))}</div></div>
+        <div class="set-control"><select data-set="uiStyle">
+          ${["macos", "ubuntu", "win11", "vista", "win32"].map((id) => `<option value="${id}" ${(st.uiStyle || "macos") === id ? "selected" : ""}>${esc(t("style." + id))}</option>`).join("")}
         </select></div>
       </div>
       <div class="set-row"><div><div class="set-label">${esc(t("settings.visualizer"))}</div><div class="set-desc">${esc(t("settings.visualizerHint"))}</div></div>
@@ -1745,6 +1839,7 @@ function bindTab(id, root, rerenderTab) {
       applySettingSideEffects(path, v);
       saveSettings();
       if (path === "theme") applyTheme();
+      if (path === "uiStyle") applyStyle();
     });
   });
   root.querySelectorAll("[data-range]").forEach((input) => {

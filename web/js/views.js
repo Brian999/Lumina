@@ -1,5 +1,5 @@
 // Views: home, songs, albums, artists, videos, playlists, search.
-import { S, albums, albumByKey, artists, audioItems, videoItems, photoItems, itemById, playlistById, playlistItems, matchesSearch, sortItems, entryFor } from "./store.js";
+import { S, albums, albumByKey, albumKey, artists, audioItems, videoItems, photoItems, itemById, playlistById, playlistItems, matchesSearch, sortItems, entryFor } from "./store.js";
 import { openPhotoViewer } from "./photos.js";
 import { t } from "./i18n.js";
 import { icon, esc, fmtTime, fmtDuration, fmtBytes, fmtDate, artHTML, artRowHTML, gradient, toast, modal, contextMenu, promptDlg, confirmDlg } from "./ui.js";
@@ -92,8 +92,8 @@ export function openItemMenu(item, x, y) {
     { label: t("common.addToQueue"), icon: "queue", action: () => { player.addToQueue(entryFor(item)); toast(t("player.trackAdded")); } },
     "-",
   ];
-  if (item.album) items.push({ label: t("menu.goToAlbum"), icon: "disc", action: () => navigate({ name: "album", key: albumKeyOf(item) }) });
-  if (item.artist) items.push({ label: t("menu.goToArtist"), icon: "mic", action: () => navigate({ name: "artist", name: item.artist }) });
+  if (item.album) items.push({ label: t("menu.goToAlbum"), icon: "disc", action: () => navigate({ name: "album", key: albumKey(item) }) });
+  if (item.artist) items.push({ label: t("menu.goToArtist"), icon: "mic", action: () => navigate({ name: "artist", artist: item.artist }) });
   if (S.playlists.length) {
     items.push("-");
     for (const pl of S.playlists.slice(0, 8)) {
@@ -103,10 +103,6 @@ export function openItemMenu(item, x, y) {
   items.push("-");
   items.push({ label: t("menu.info"), icon: "info", action: () => showInfo(item) });
   contextMenu(x, y, items);
-}
-
-function albumKeyOf(item) {
-  return item.album ? (item.albumArtist || item.artist || "") + "\u0000" + item.album : "single:" + item.id;
 }
 
 export async function addToPlaylist(item, pl) {
@@ -160,7 +156,7 @@ function viewHome() {
   const heroItem = recent[0] || added[0];
   let hero = "";
   if (heroItem) {
-    const heroKind = heroItem.album ? albumByKey(albumKeyOf(heroItem)) : null;
+    const heroKind = heroItem.album ? albumByKey(albumKey(heroItem)) : null;
     const all = heroKind ? heroKind.tracks : audioItems();
     hero = `<div class="hero">
       <div class="hero-bg" style="background-image:url('${heroItem.hasArt ? "/api/art/" + heroItem.id : ""}')"></div>
@@ -209,7 +205,7 @@ function viewHome() {
       bindEmpty(root);
       root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => navigate({ name: b.dataset.go })));
       const hp = root.querySelector("[data-hero-play]");
-      if (hp) hp.addEventListener("click", () => { if (heroItem) playList(heroItem.album ? albumByKey(albumKeyOf(heroItem))?.tracks || [heroItem] : [heroItem], 0); });
+      if (hp) hp.addEventListener("click", () => { if (heroItem) playList(heroItem.album ? albumByKey(albumKey(heroItem))?.tracks || [heroItem] : [heroItem], 0); });
       const hu = root.querySelector("[data-hero-url]");
       if (hu) hu.addEventListener("click", () => window.__prism.openUrlDialog());
       root.querySelectorAll("[data-recent]").forEach((c) => c.addEventListener("click", () => {
@@ -222,7 +218,7 @@ function viewHome() {
 }
 
 function albumCardForItem(it) {
-  const key = albumKeyOf(it);
+  const key = albumKey(it);
   return `<div class="card" data-album="${esc(key)}">
     ${artHTML({ ...it, art: "" })}
     <div class="cover-play-btn hidden"></div>
@@ -333,7 +329,7 @@ function viewArtists() {
         ${icon("chevronRight", 16)}
       </div>`).join("")}</div>` : `<div class="empty"><h3>${esc(t("common.noResults"))}</h3></div>`,
     bind(root) {
-      root.querySelectorAll("[data-artist]").forEach((row) => row.addEventListener("click", () => navigate({ name: "artist", name: row.dataset.artist })));
+      root.querySelectorAll("[data-artist]").forEach((row) => row.addEventListener("click", () => navigate({ name: "artist", artist: row.dataset.artist })));
     },
   };
 }
@@ -549,7 +545,7 @@ function viewSearch() {
     bind(root) {
       bindSongRows(root, songs);
       bindAlbumCards(root);
-      root.querySelectorAll("[data-artist]").forEach((row) => row.addEventListener("click", () => navigate({ name: "artist", name: row.dataset.artist })));
+      root.querySelectorAll("[data-artist]").forEach((row) => row.addEventListener("click", () => navigate({ name: "artist", artist: row.dataset.artist })));
       root.querySelectorAll("[data-video]").forEach((card) => card.addEventListener("click", () => {
         player.setQueue(entriesFor(videoItems()), parseInt(card.dataset.video, 10), true);
       }));
@@ -569,7 +565,7 @@ export function renderView(route) {
     case "albums": view = viewAlbums(); break;
     case "album": view = viewAlbum(route.key); break;
     case "artists": view = viewArtists(); break;
-    case "artist": view = viewArtist(route.name2 || route.name); break;
+    case "artist": view = viewArtist(route.artist); break;
     case "videos": view = viewVideos(); break;
     case "photos": view = viewPhotos(); break;
     case "playlist": view = viewPlaylist(route.id); break;
