@@ -441,5 +441,11 @@
  "splash.legalTitle": "Provided “as is”",
  "splash.legalText": "See About for the full notice before use.",
  "about.noticeTitle": "Notice",
- "about.privacy": "Your media is processed locally on this device; Lumina does not upload your media files."
+ "about.privacy": "Your media is processed locally on this device; Lumina does not upload your media files.",
+ "tray.show": "Show Lumina",
+ "tray.playPause": "Play / Pause",
+ "tray.next": "Next",
+ "tray.previous": "Previous",
+ "tray.overlay": "Floating controls",
+ "tray.quit": "Quit Lumina"
 }

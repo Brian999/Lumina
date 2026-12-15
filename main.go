@@ -13,7 +13,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -456,10 +455,14 @@ func main() {
 			srv.Broker.Publish("overlay", map[string]any{"action": a})
 			showMain()
 		},
-	}, trayLabels(store.Get().Language))
+	}, tray.LabelsFor(trayLanguage(store.Get())))
 	if err := tr.Start(); err != nil {
 		log.Printf("tray icon unavailable: %v", err)
 	}
+	// Keep the tray menu localised whenever the interface language changes.
+	store.OnChange(func(st config.Settings) {
+		tr.SetLabels(tray.LabelsFor(trayLanguage(st)))
+	})
 
 	// Low-priority background import: periodically rescans library folders so
 	// new media shows up on its own without loading the machine.
@@ -490,26 +493,12 @@ func main() {
 	tr.Stop()
 }
 
-// trayLabels localises the notification-area menu for the two main languages.
-func trayLabels(lang string) tray.Labels {
-	if strings.HasPrefix(lang, "zh") {
-		return tray.Labels{
-			Tooltip:   "Lumina",
-			Show:      "显示主窗口",
-			PlayPause: "播放 / 暂停",
-			Next:      "下一首",
-			Previous:  "上一首",
-			Overlay:   "悬浮播放控件",
-			Quit:      "退出 Lumina",
+// trayLanguage resolves the effective UI language used for tray labels.
+func trayLanguage(st config.Settings) string {
+	if st.Language != "" {
+		if n := config.NormaliseLanguage(st.Language); n != "" {
+			return n
 		}
 	}
-	return tray.Labels{
-		Tooltip:   "Lumina",
-		Show:      "Show Lumina",
-		PlayPause: "Play / Pause",
-		Next:      "Next",
-		Previous:  "Previous",
-		Overlay:   "Floating controls",
-		Quit:      "Quit Lumina",
-	}
+	return config.SystemLanguage()
 }

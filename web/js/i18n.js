@@ -3333,6 +3333,31 @@ Object.assign(it, {
   "about.disclaimer": "Nella misura massima consentita dalla legge applicabile, lo sviluppatore non fornisce garanzie, esplicite o implicite, e non è responsabile per perdite indirette, accessorie, speciali o consequenziali derivanti dall’uso o dall’impossibilità di usare questo software. Il presente avviso non esclude responsabilità che non possono essere escluse per legge. Esegui il backup dei contenuti importanti e rispetta le leggi applicabili."
 });
 
+Object.assign(en, {
+  "tray.show": "Show Lumina",
+  "tray.playPause": "Play / Pause",
+  "tray.next": "Next",
+  "tray.previous": "Previous",
+  "tray.overlay": "Floating controls",
+  "tray.quit": "Quit Lumina"
+});
+Object.assign(zhCN, {
+  "tray.show": "显示 Lumina",
+  "tray.playPause": "播放 / 暂停",
+  "tray.next": "下一首",
+  "tray.previous": "上一首",
+  "tray.overlay": "悬浮播放控件",
+  "tray.quit": "退出 Lumina"
+});
+Object.assign(zhTW, {
+  "tray.show": "顯示 Lumina",
+  "tray.playPause": "播放 / 暫停",
+  "tray.next": "下一首",
+  "tray.previous": "上一首",
+  "tray.overlay": "懸浮播放控制項",
+  "tray.quit": "結束 Lumina"
+});
+
 const DICTS = { en, "zh-CN": zhCN, "zh-TW": zhTW, ja, ko, de, fr, it };
 for (const [id, dict] of Object.entries(AUTO)) {
   DICTS[id] = Object.assign({}, dict, DICTS[id] || {});

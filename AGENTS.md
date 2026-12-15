@@ -24,7 +24,7 @@ go build -o bin\Lumina-dev.exe .            # 开发版
 - 用户数据路径（`%APPDATA%\Lumina`、`%LOCALAPPDATA%\Lumina`）不要随意改名；改名需迁移逻辑。
 - 大改前先提交 Git；当前仓库可能仍无初始提交。
 - Windows 10 兼容：避免 Win11 专属 API/CSS；新增系统 API 时提供回退或版本判断。
-- 托盘菜单目前仅中/英文；其他语言回落英文。
+- 托盘菜单文案由 `internal/tray/labels_gen.go` 提供，覆盖全部 37 种语言；语言设置变更后通过 `Store.OnChange` → `SetLabels` 立即生效。修改 `tray.*` 翻译后需重新生成该文件。
 - 全屏、悬浮窗、托盘、媒体库多选、音效环境、URL 内嵌解析均有既有实现，修改后请回归这些路径。
 
 ## 测试重点

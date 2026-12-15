@@ -441,7 +441,13 @@ export const AUTO = {
   "splash.legalTitle": "“按原样”提供",
   "splash.legalText": "使用前请参阅关于以获取完整的通知。",
   "about.noticeTitle": "注意",
-  "about.privacy": "您的媒体在此设备上进行本地处理； Lumina 不会上传您的媒体文件。"
+  "about.privacy": "您的媒体在此设备上进行本地处理； Lumina 不会上传您的媒体文件。",
+  "tray.show": "显示卢米纳",
+  "tray.playPause": "播放/暂停",
+  "tray.next": "下一个",
+  "tray.previous": "以前的",
+  "tray.overlay": "浮动控件",
+  "tray.quit": "退出卢米纳"
  },
  "zh-TW": {
   "nav.home": "首頁",
@@ -884,7 +890,13 @@ export const AUTO = {
   "splash.legalTitle": "「按原樣」提供",
   "splash.legalText": "使用前請參閱關於以獲取完整的通知。",
   "about.noticeTitle": "注意",
-  "about.privacy": "您的媒體在此裝置上進行本機處理； Lumina 不會上傳您的媒體檔案。"
+  "about.privacy": "您的媒體在此裝置上進行本機處理； Lumina 不會上傳您的媒體檔案。",
+  "tray.show": "顯示盧米納",
+  "tray.playPause": "播放/暫停",
+  "tray.next": "下一個",
+  "tray.previous": "以前的",
+  "tray.overlay": "浮動控件",
+  "tray.quit": "退出盧米納"
  },
  "ja": {
   "nav.home": "ホーム",
@@ -1327,7 +1339,13 @@ export const AUTO = {
   "splash.legalTitle": "「現状のまま」提供される",
   "splash.legalText": "使用前の完全な通知については、「概要」を参照してください。",
   "about.noticeTitle": "知らせ",
-  "about.privacy": "メディアはこのデバイス上でローカルに処理されます。 Lumina はメディア ファイルをアップロードしません。"
+  "about.privacy": "メディアはこのデバイス上でローカルに処理されます。 Lumina はメディア ファイルをアップロードしません。",
+  "tray.show": "ルミナを表示",
+  "tray.playPause": "再生/一時停止",
+  "tray.next": "次",
+  "tray.previous": "前の",
+  "tray.overlay": "フローティングコントロール",
+  "tray.quit": "ルミナをやめる"
  },
  "ko": {
   "nav.home": "홈",
@@ -1770,7 +1788,13 @@ export const AUTO = {
   "splash.legalTitle": "\"있는 그대로\" 제공됨",
   "splash.legalText": "사용 전 전체 공지는 정보를 참조하세요.",
   "about.noticeTitle": "알아채다",
-  "about.privacy": "귀하의 미디어는 이 장치에서 로컬로 처리됩니다. Lumina는 미디어 파일을 업로드하지 않습니다."
+  "about.privacy": "귀하의 미디어는 이 장치에서 로컬로 처리됩니다. Lumina는 미디어 파일을 업로드하지 않습니다.",
+  "tray.show": "쇼루미나",
+  "tray.playPause": "재생/일시 정지",
+  "tray.next": "다음",
+  "tray.previous": "이전의",
+  "tray.overlay": "플로팅 컨트롤",
+  "tray.quit": "루미나 종료"
  },
  "de": {
   "nav.home": "Startseite",
@@ -2213,7 +2237,13 @@ export const AUTO = {
   "splash.legalTitle": "„wie besehen“ bereitgestellt",
   "splash.legalText": "Den vollständigen Hinweis vor der Verwendung finden Sie unter „Info“.",
   "about.noticeTitle": "Beachten",
-  "about.privacy": "Ihre Medien werden lokal auf diesem Gerät verarbeitet; Lumina lädt Ihre Mediendateien nicht hoch."
+  "about.privacy": "Ihre Medien werden lokal auf diesem Gerät verarbeitet; Lumina lädt Ihre Mediendateien nicht hoch.",
+  "tray.show": "Lumina anzeigen",
+  "tray.playPause": "Abspielen/Pause",
+  "tray.next": "Nächste",
+  "tray.previous": "Vorherige",
+  "tray.overlay": "Schwebende Steuerelemente",
+  "tray.quit": "Beenden Sie Lumina"
  },
  "fr": {
   "nav.home": "Accueil",
@@ -2656,7 +2686,13 @@ export const AUTO = {
   "splash.legalTitle": "Fourni « tel quel »",
   "splash.legalText": "Voir À propos pour l'avis complet avant utilisation.",
   "about.noticeTitle": "Avis",
-  "about.privacy": "Vos médias sont traités localement sur cet appareil ; Lumina ne télécharge pas vos fichiers multimédias."
+  "about.privacy": "Vos médias sont traités localement sur cet appareil ; Lumina ne télécharge pas vos fichiers multimédias.",
+  "tray.show": "Afficher Lumina",
+  "tray.playPause": "Lecture/Pause",
+  "tray.next": "Suivant",
+  "tray.previous": "Précédent",
+  "tray.overlay": "Contrôles flottants",
+  "tray.quit": "Quitter Lumina"
  },
  "it": {
   "nav.home": "Inizio",
@@ -3099,7 +3135,13 @@ export const AUTO = {
   "splash.legalTitle": "Fornito \"così com'è\"",
   "splash.legalText": "Vedere Informazioni per l'avviso completo prima dell'uso.",
   "about.noticeTitle": "Avviso",
-  "about.privacy": "I tuoi contenuti multimediali vengono elaborati localmente su questo dispositivo; Lumina non carica i tuoi file multimediali."
+  "about.privacy": "I tuoi contenuti multimediali vengono elaborati localmente su questo dispositivo; Lumina non carica i tuoi file multimediali.",
+  "tray.show": "Mostra Lumina",
+  "tray.playPause": "Riproduci/Pausa",
+  "tray.next": "Prossimo",
+  "tray.previous": "Precedente",
+  "tray.overlay": "Controlli mobili",
+  "tray.quit": "Esci da Lumina"
  },
  "es": {
   "nav.home": "Inicio",
@@ -3542,7 +3584,13 @@ export const AUTO = {
   "splash.legalTitle": "Proporcionado \"tal cual\"",
   "splash.legalText": "Consulte Acerca de para obtener el aviso completo antes de su uso.",
   "about.noticeTitle": "Aviso",
-  "about.privacy": "Sus medios se procesan localmente en este dispositivo; Lumina no carga sus archivos multimedia."
+  "about.privacy": "Sus medios se procesan localmente en este dispositivo; Lumina no carga sus archivos multimedia.",
+  "tray.show": "Mostrar lumina",
+  "tray.playPause": "Reproducir/Pausar",
+  "tray.next": "Próximo",
+  "tray.previous": "Anterior",
+  "tray.overlay": "Controles flotantes",
+  "tray.quit": "Salir de Lumina"
  },
  "pt-BR": {
   "nav.home": "Início",
@@ -3985,7 +4033,13 @@ export const AUTO = {
   "splash.legalTitle": "Fornecido “como está”",
   "splash.legalText": "Consulte Sobre para obter o aviso completo antes do uso.",
   "about.noticeTitle": "Perceber",
-  "about.privacy": "Sua mídia é processada localmente neste dispositivo; Lumina não carrega seus arquivos de mídia."
+  "about.privacy": "Sua mídia é processada localmente neste dispositivo; Lumina não carrega seus arquivos de mídia.",
+  "tray.show": "Mostrar Lumina",
+  "tray.playPause": "Reproduzir/Pausar",
+  "tray.next": "Próximo",
+  "tray.previous": "Anterior",
+  "tray.overlay": "Controles flutuantes",
+  "tray.quit": "Sair da Lumina"
  },
  "ru": {
   "nav.home": "Главная",
@@ -4428,7 +4482,13 @@ export const AUTO = {
   "splash.legalTitle": "Предоставляется «как есть»",
   "splash.legalText": "Полный текст уведомления перед использованием см. в разделе «О программе».",
   "about.noticeTitle": "Уведомление",
-  "about.privacy": "Ваши медиафайлы обрабатываются локально на этом устройстве; Lumina не загружает ваши медиафайлы."
+  "about.privacy": "Ваши медиафайлы обрабатываются локально на этом устройстве; Lumina не загружает ваши медиафайлы.",
+  "tray.show": "Показать Люмину",
+  "tray.playPause": "Воспроизведение / Пауза",
+  "tray.next": "Следующий",
+  "tray.previous": "Предыдущий",
+  "tray.overlay": "Плавающие элементы управления",
+  "tray.quit": "Выйти из Люмины"
  },
  "nl": {
   "nav.home": "Thuis",
@@ -4871,7 +4931,13 @@ export const AUTO = {
   "splash.legalTitle": "Geleverd “zoals het is”",
   "splash.legalText": "Zie Info voor de volledige kennisgeving vóór gebruik.",
   "about.noticeTitle": "Kennisgeving",
-  "about.privacy": "Uw media worden lokaal op dit apparaat verwerkt; Lumina uploadt uw mediabestanden niet."
+  "about.privacy": "Uw media worden lokaal op dit apparaat verwerkt; Lumina uploadt uw mediabestanden niet.",
+  "tray.show": "Laat Lumina zien",
+  "tray.playPause": "Afspelen / pauzeren",
+  "tray.next": "Volgende",
+  "tray.previous": "Vorig",
+  "tray.overlay": "Zwevende bedieningselementen",
+  "tray.quit": "Stop met Lumina"
  },
  "pl": {
   "nav.home": "Strona główna",
@@ -5314,7 +5380,13 @@ export const AUTO = {
   "splash.legalTitle": "Dostarczone „tak jak jest”",
   "splash.legalText": "Pełne informacje przed użyciem można znaleźć w sekcji Informacje.",
   "about.noticeTitle": "Ogłoszenie",
-  "about.privacy": "Twoje multimedia są przetwarzane lokalnie na tym urządzeniu; Lumina nie przesyła plików multimedialnych."
+  "about.privacy": "Twoje multimedia są przetwarzane lokalnie na tym urządzeniu; Lumina nie przesyła plików multimedialnych.",
+  "tray.show": "Pokaż Luminę",
+  "tray.playPause": "Odtwórz/Wstrzymaj",
+  "tray.next": "Następny",
+  "tray.previous": "Poprzedni",
+  "tray.overlay": "Pływające elementy sterujące",
+  "tray.quit": "Odejdź od Luminy"
  },
  "tr": {
   "nav.home": "Ana Sayfa",
@@ -5757,7 +5829,13 @@ export const AUTO = {
   "splash.legalTitle": "“Olduğu gibi” sağlanmıştır",
   "splash.legalText": "Kullanmadan önce bildirimin tamamı için Hakkında kısmına bakın.",
   "about.noticeTitle": "Fark etme",
-  "about.privacy": "Medyanız bu cihazda yerel olarak işleniyor; Lumina medya dosyalarınızı yüklemez."
+  "about.privacy": "Medyanız bu cihazda yerel olarak işleniyor; Lumina medya dosyalarınızı yüklemez.",
+  "tray.show": "Lumina'yı göster",
+  "tray.playPause": "Oynat / Duraklat",
+  "tray.next": "Sonraki",
+  "tray.previous": "Öncesi",
+  "tray.overlay": "Yüzen kontroller",
+  "tray.quit": "Lumina'dan çık"
  },
  "uk": {
   "nav.home": "Головна",
@@ -6200,7 +6278,13 @@ export const AUTO = {
   "splash.legalTitle": "Надається «як є»",
   "splash.legalText": "Див. Про повну інформацію перед використанням.",
   "about.noticeTitle": "Повідомлення",
-  "about.privacy": "Ваші медіафайли обробляються локально на цьому пристрої; Lumina не завантажує ваші мультимедійні файли."
+  "about.privacy": "Ваші медіафайли обробляються локально на цьому пристрої; Lumina не завантажує ваші мультимедійні файли.",
+  "tray.show": "Показати Lumina",
+  "tray.playPause": "Відтворення / Пауза",
+  "tray.next": "Далі",
+  "tray.previous": "Попередній",
+  "tray.overlay": "Плаваючі елементи керування",
+  "tray.quit": "Вийти з Lumina"
  },
  "sv": {
   "nav.home": "Hem",
@@ -6643,7 +6727,13 @@ export const AUTO = {
   "splash.legalTitle": "Tillhandahålls \"i befintligt skick\"",
   "splash.legalText": "Se Om för hela meddelandet före användning.",
   "about.noticeTitle": "Varsel",
-  "about.privacy": "Ditt media bearbetas lokalt på den här enheten; Lumina laddar inte upp dina mediefiler."
+  "about.privacy": "Ditt media bearbetas lokalt på den här enheten; Lumina laddar inte upp dina mediefiler.",
+  "tray.show": "Visa Lumina",
+  "tray.playPause": "Spela / Pausa",
+  "tray.next": "Nästa",
+  "tray.previous": "Tidigare",
+  "tray.overlay": "Flytande kontroller",
+  "tray.quit": "Avsluta Lumina"
  },
  "da": {
   "nav.home": "Hjem",
@@ -7086,7 +7176,13 @@ export const AUTO = {
   "splash.legalTitle": "Leveres \"som den er\"",
   "splash.legalText": "Se Om for den fulde meddelelse før brug.",
   "about.noticeTitle": "Meddelelse",
-  "about.privacy": "Dit medie behandles lokalt på denne enhed; Lumina uploader ikke dine mediefiler."
+  "about.privacy": "Dit medie behandles lokalt på denne enhed; Lumina uploader ikke dine mediefiler.",
+  "tray.show": "Vis Lumina",
+  "tray.playPause": "Afspil / pause",
+  "tray.next": "Næste",
+  "tray.previous": "Tidligere",
+  "tray.overlay": "Flydende kontroller",
+  "tray.quit": "Afslut Lumina"
  },
  "nb": {
   "nav.home": "Hjem",
@@ -7529,7 +7625,13 @@ export const AUTO = {
   "splash.legalTitle": "Levert \"som den er\"",
   "splash.legalText": "Se Om for hele varselet før bruk.",
   "about.noticeTitle": "Legg merke til",
-  "about.privacy": "Mediene dine behandles lokalt på denne enheten; Lumina laster ikke opp mediefilene dine."
+  "about.privacy": "Mediene dine behandles lokalt på denne enheten; Lumina laster ikke opp mediefilene dine.",
+  "tray.show": "Vis Lumina",
+  "tray.playPause": "Spill / Pause",
+  "tray.next": "Neste",
+  "tray.previous": "Tidligere",
+  "tray.overlay": "Flytende kontroller",
+  "tray.quit": "Avslutt Lumina"
  },
  "fi": {
   "nav.home": "Etusivu",
@@ -7972,7 +8074,13 @@ export const AUTO = {
   "splash.legalTitle": "Edellyttäen \"sellaisenaan\"",
   "splash.legalText": "Katso lisätietoja kohdasta Tietoja ennen käyttöä.",
   "about.noticeTitle": "Huomaa",
-  "about.privacy": "Mediasi käsitellään paikallisesti tällä laitteella. Lumina ei lataa mediatiedostojasi."
+  "about.privacy": "Mediasi käsitellään paikallisesti tällä laitteella. Lumina ei lataa mediatiedostojasi.",
+  "tray.show": "Näytä Lumina",
+  "tray.playPause": "Toista/Tauko",
+  "tray.next": "Seuraavaksi",
+  "tray.previous": "Edellinen",
+  "tray.overlay": "Kelluvat säätimet",
+  "tray.quit": "Lopeta Lumina"
  },
  "cs": {
   "nav.home": "Domů",
@@ -8415,7 +8523,13 @@ export const AUTO = {
   "splash.legalTitle": "Poskytováno „tak jak je“",
   "splash.legalText": "Úplné upozornění před použitím naleznete v části O aplikaci.",
   "about.noticeTitle": "Oznámení",
-  "about.privacy": "Vaše média jsou zpracovávána lokálně na tomto zařízení; Lumina nenahrává vaše mediální soubory."
+  "about.privacy": "Vaše média jsou zpracovávána lokálně na tomto zařízení; Lumina nenahrává vaše mediální soubory.",
+  "tray.show": "Ukaž Luminu",
+  "tray.playPause": "Přehrát / Pozastavit",
+  "tray.next": "Další",
+  "tray.previous": "Předchozí",
+  "tray.overlay": "Plovoucí ovládání",
+  "tray.quit": "Ukončete Lumina"
  },
  "sk": {
   "nav.home": "Domov",
@@ -8858,7 +8972,13 @@ export const AUTO = {
   "splash.legalTitle": "Poskytované „tak ako sú“",
   "splash.legalText": "Úplné upozornenie pred použitím nájdete v časti Informácie.",
   "about.noticeTitle": "Všimnite si",
-  "about.privacy": "Vaše médiá sa spracúvajú lokálne v tomto zariadení; Lumina neodovzdáva vaše mediálne súbory."
+  "about.privacy": "Vaše médiá sa spracúvajú lokálne v tomto zariadení; Lumina neodovzdáva vaše mediálne súbory.",
+  "tray.show": "Ukáž Luminu",
+  "tray.playPause": "Prehrať / Pozastaviť",
+  "tray.next": "Ďalej",
+  "tray.previous": "Predchádzajúce",
+  "tray.overlay": "Plávajúce ovládacie prvky",
+  "tray.quit": "Ukončite Luminu"
  },
  "hu": {
   "nav.home": "Kezdőlap",
@@ -9301,7 +9421,13 @@ export const AUTO = {
   "splash.legalTitle": "Feltéve, hogy „ahogy van”",
   "splash.legalText": "A használat előtti teljes tájékoztatásért lásd: Névjegy.",
   "about.noticeTitle": "Értesítés",
-  "about.privacy": "A média helyileg kerül feldolgozásra ezen az eszközön; A Lumina nem tölti fel a médiafájlokat."
+  "about.privacy": "A média helyileg kerül feldolgozásra ezen az eszközön; A Lumina nem tölti fel a médiafájlokat.",
+  "tray.show": "Mutasd Lumina",
+  "tray.playPause": "Lejátszás / Szünet",
+  "tray.next": "Következő",
+  "tray.previous": "Előző",
+  "tray.overlay": "Lebegő vezérlők",
+  "tray.quit": "Lépjen ki a Luminából"
  },
  "ro": {
   "nav.home": "Acasă",
@@ -9744,7 +9870,13 @@ export const AUTO = {
   "splash.legalTitle": "Furnizat „ca atare”",
   "splash.legalText": "Consultați Despre pentru notificarea completă înainte de utilizare.",
   "about.noticeTitle": "Observa",
-  "about.privacy": "Media dvs. este procesată local pe acest dispozitiv; Lumina nu vă încarcă fișierele media."
+  "about.privacy": "Media dvs. este procesată local pe acest dispozitiv; Lumina nu vă încarcă fișierele media.",
+  "tray.show": "Show Lumina",
+  "tray.playPause": "Redare/Pauză",
+  "tray.next": "Următorul",
+  "tray.previous": "Anterior",
+  "tray.overlay": "Comenzi plutitoare",
+  "tray.quit": "Lasă Lumina"
  },
  "bg": {
   "nav.home": "Начало",
@@ -10187,7 +10319,13 @@ export const AUTO = {
   "splash.legalTitle": "Предоставено „както е“",
   "splash.legalText": "Вижте Относно за пълното известие преди употреба.",
   "about.noticeTitle": "Забележете",
-  "about.privacy": "Вашите медии се обработват локално на това устройство; Lumina не качва вашите медийни файлове."
+  "about.privacy": "Вашите медии се обработват локално на това устройство; Lumina не качва вашите медийни файлове.",
+  "tray.show": "Покажи Lumina",
+  "tray.playPause": "Възпроизвеждане / Пауза",
+  "tray.next": "Следваща",
+  "tray.previous": "Предишен",
+  "tray.overlay": "Плаващи контроли",
+  "tray.quit": "Излезте от Lumina"
  },
  "el": {
   "nav.home": "Αρχική σελίδα",
@@ -10630,7 +10768,13 @@ export const AUTO = {
   "splash.legalTitle": "Παρέχεται \"ως έχει\"",
   "splash.legalText": "Ανατρέξτε στην ενότητα Πληροφορίες για την πλήρη ειδοποίηση πριν από τη χρήση.",
   "about.noticeTitle": "Ανακοίνωση",
-  "about.privacy": "Η επεξεργασία των πολυμέσων σας γίνεται τοπικά σε αυτήν τη συσκευή. Το Lumina δεν ανεβάζει τα αρχεία πολυμέσων σας."
+  "about.privacy": "Η επεξεργασία των πολυμέσων σας γίνεται τοπικά σε αυτήν τη συσκευή. Το Lumina δεν ανεβάζει τα αρχεία πολυμέσων σας.",
+  "tray.show": "Εμφάνιση Lumina",
+  "tray.playPause": "Αναπαραγωγή / Παύση",
+  "tray.next": "Επόμενος",
+  "tray.previous": "Προηγούμενος",
+  "tray.overlay": "Πλωτά χειριστήρια",
+  "tray.quit": "Κλείστε το Lumina"
  },
  "hr": {
   "nav.home": "Početna",
@@ -11073,7 +11217,13 @@ export const AUTO = {
   "splash.legalTitle": "Dostavljeno \"kao što jest\"",
   "splash.legalText": "Pogledajte O za potpunu obavijest prije upotrebe.",
   "about.noticeTitle": "Obavijest",
-  "about.privacy": "Vaši mediji obrađuju se lokalno na ovom uređaju; Lumina ne učitava vaše medijske datoteke."
+  "about.privacy": "Vaši mediji obrađuju se lokalno na ovom uređaju; Lumina ne učitava vaše medijske datoteke.",
+  "tray.show": "Prikaži Luminu",
+  "tray.playPause": "Reproduciraj/pauziraj",
+  "tray.next": "Sljedeći",
+  "tray.previous": "Prethodno",
+  "tray.overlay": "Plutajuće kontrole",
+  "tray.quit": "Odustani od Lumine"
  },
  "sr": {
   "nav.home": "Почетна",
@@ -11516,7 +11666,13 @@ export const AUTO = {
   "splash.legalTitle": "Обезбеђено „као што јесте“",
   "splash.legalText": "Погледајте О за комплетно обавештење пре употребе.",
   "about.noticeTitle": "Напомена",
-  "about.privacy": "Ваши медији се обрађују локално на овом уређају; Лумина не отпрема ваше медијске датотеке."
+  "about.privacy": "Ваши медији се обрађују локално на овом уређају; Лумина не отпрема ваше медијске датотеке.",
+  "tray.show": "Схов Лумина",
+  "tray.playPause": "Пусти / Пауза",
+  "tray.next": "Следеће",
+  "tray.previous": "Претходни",
+  "tray.overlay": "Плутајуће контроле",
+  "tray.quit": "Напусти Лумину"
  },
  "ar": {
   "nav.home": "الصفحة الرئيسية",
@@ -11959,7 +12115,13 @@ export const AUTO = {
   "splash.legalTitle": "المقدمة \"كما هي\"",
   "splash.legalText": "انظر حول للحصول على الإشعار الكامل قبل الاستخدام.",
   "about.noticeTitle": "يلاحظ",
-  "about.privacy": "تتم معالجة الوسائط الخاصة بك محليًا على هذا الجهاز؛ لا تقوم Lumina بتحميل ملفات الوسائط الخاصة بك."
+  "about.privacy": "تتم معالجة الوسائط الخاصة بك محليًا على هذا الجهاز؛ لا تقوم Lumina بتحميل ملفات الوسائط الخاصة بك.",
+  "tray.show": "عرض لومينا",
+  "tray.playPause": "تشغيل / إيقاف مؤقت",
+  "tray.next": "التالي",
+  "tray.previous": "سابق",
+  "tray.overlay": "الضوابط العائمة",
+  "tray.quit": "قم بإنهاء لومينا"
  },
  "he": {
   "nav.home": "בית",
@@ -12402,7 +12564,13 @@ export const AUTO = {
   "splash.legalTitle": "מסופק \"כמות שהוא\"",
   "splash.legalText": "ראה אודות להודעה המלאה לפני השימוש.",
   "about.noticeTitle": "הוֹדָעָה",
-  "about.privacy": "המדיה שלך מעובדת באופן מקומי במכשיר זה; Lumina לא מעלה את קובצי המדיה שלך."
+  "about.privacy": "המדיה שלך מעובדת באופן מקומי במכשיר זה; Lumina לא מעלה את קובצי המדיה שלך.",
+  "tray.show": "הצג את לומינה",
+  "tray.playPause": "הפעל / השהה",
+  "tray.next": "הַבָּא",
+  "tray.previous": "קוֹדֵם",
+  "tray.overlay": "בקרות צפות",
+  "tray.quit": "עזוב את לומינה"
  },
  "fa": {
   "nav.home": "صفحه اصلی",
@@ -12845,7 +13013,13 @@ export const AUTO = {
   "splash.legalTitle": "ارائه شده \"همانطور که هست\"",
   "splash.legalText": "برای اطلاعیه کامل قبل از استفاده به About مراجعه کنید.",
   "about.noticeTitle": "توجه کنید",
-  "about.privacy": "رسانه شما به صورت محلی در این دستگاه پردازش می شود. Lumina فایل های رسانه ای شما را آپلود نمی کند."
+  "about.privacy": "رسانه شما به صورت محلی در این دستگاه پردازش می شود. Lumina فایل های رسانه ای شما را آپلود نمی کند.",
+  "tray.show": "نمایش لومینا",
+  "tray.playPause": "پخش / مکث",
+  "tray.next": "بعدی",
+  "tray.previous": "قبلی",
+  "tray.overlay": "کنترل های شناور",
+  "tray.quit": "Lumina را ترک کنید"
  },
  "hi": {
   "nav.home": "घर",
@@ -13288,7 +13462,13 @@ export const AUTO = {
   "splash.legalTitle": "बशर्ते \"जैसा है\"",
   "splash.legalText": "उपयोग से पहले पूरी सूचना के लिए इसके बारे में देखें।",
   "about.noticeTitle": "सूचना",
-  "about.privacy": "आपका मीडिया इस डिवाइस पर स्थानीय रूप से संसाधित होता है; ल्यूमिना आपकी मीडिया फ़ाइलें अपलोड नहीं करता है."
+  "about.privacy": "आपका मीडिया इस डिवाइस पर स्थानीय रूप से संसाधित होता है; ल्यूमिना आपकी मीडिया फ़ाइलें अपलोड नहीं करता है.",
+  "tray.show": "लुमिना दिखाओ",
+  "tray.playPause": "चलाएं/रोकें",
+  "tray.next": "अगला",
+  "tray.previous": "पहले का",
+  "tray.overlay": "फ़्लोटिंग नियंत्रण",
+  "tray.quit": "लुमिना छोड़ो"
  },
  "bn": {
   "nav.home": "বাড়ি",
@@ -13731,7 +13911,13 @@ export const AUTO = {
   "splash.legalTitle": "\"যেমন আছে\" প্রদান করা হয়েছে",
   "splash.legalText": "ব্যবহারের আগে সম্পূর্ণ বিজ্ঞপ্তির জন্য সম্পর্কে দেখুন।",
   "about.noticeTitle": "লক্ষ্য করুন",
-  "about.privacy": "আপনার মিডিয়া এই ডিভাইসে স্থানীয়ভাবে প্রক্রিয়া করা হয়; লুমিনা আপনার মিডিয়া ফাইল আপলোড করে না।"
+  "about.privacy": "আপনার মিডিয়া এই ডিভাইসে স্থানীয়ভাবে প্রক্রিয়া করা হয়; লুমিনা আপনার মিডিয়া ফাইল আপলোড করে না।",
+  "tray.show": "লুমিনা দেখান",
+  "tray.playPause": "খেলা / বিরতি",
+  "tray.next": "পরবর্তী",
+  "tray.previous": "আগের",
+  "tray.overlay": "ভাসমান নিয়ন্ত্রণ",
+  "tray.quit": "লুমিনা ছেড়ে দিন"
  },
  "th": {
   "nav.home": "หน้าแรก",
@@ -14174,7 +14360,13 @@ export const AUTO = {
   "splash.legalTitle": "ให้ “ตามสภาพ”",
   "splash.legalText": "ดูเกี่ยวกับสำหรับประกาศฉบับเต็มก่อนการใช้งาน",
   "about.noticeTitle": "สังเกต",
-  "about.privacy": "สื่อของคุณได้รับการประมวลผลภายในอุปกรณ์นี้ Lumina ไม่ได้อัปโหลดไฟล์มีเดียของคุณ"
+  "about.privacy": "สื่อของคุณได้รับการประมวลผลภายในอุปกรณ์นี้ Lumina ไม่ได้อัปโหลดไฟล์มีเดียของคุณ",
+  "tray.show": "โชว์ลูมิน่า.",
+  "tray.playPause": "เล่น / หยุดชั่วคราว",
+  "tray.next": "ต่อไป",
+  "tray.previous": "ก่อนหน้า",
+  "tray.overlay": "การควบคุมแบบลอยตัว",
+  "tray.quit": "ออกจากลูมิน่า"
  },
  "vi": {
   "nav.home": "Trang chủ",
@@ -14617,7 +14809,13 @@ export const AUTO = {
   "splash.legalTitle": "Cung cấp “nguyên trạng”",
   "splash.legalText": "Xem Giới thiệu để biết thông báo đầy đủ trước khi sử dụng.",
   "about.noticeTitle": "Để ý",
-  "about.privacy": "Phương tiện của bạn được xử lý cục bộ trên thiết bị này; Lumina không tải lên các tập tin media của bạn."
+  "about.privacy": "Phương tiện của bạn được xử lý cục bộ trên thiết bị này; Lumina không tải lên các tập tin media của bạn.",
+  "tray.show": "Hiển thị Lumina",
+  "tray.playPause": "Phát / Tạm dừng",
+  "tray.next": "Kế tiếp",
+  "tray.previous": "Trước",
+  "tray.overlay": "Điều khiển nổi",
+  "tray.quit": "Thoát khỏi Lumina"
  },
  "id": {
   "nav.home": "Beranda",
@@ -15060,7 +15258,13 @@ export const AUTO = {
   "splash.legalTitle": "Disediakan “sebagaimana adanya”",
   "splash.legalText": "Lihat Tentang untuk pemberitahuan lengkap sebelum digunakan.",
   "about.noticeTitle": "Melihat",
-  "about.privacy": "Media Anda diproses secara lokal di perangkat ini; Lumina tidak mengunggah file media Anda."
+  "about.privacy": "Media Anda diproses secara lokal di perangkat ini; Lumina tidak mengunggah file media Anda.",
+  "tray.show": "Tunjukkan Lumina",
+  "tray.playPause": "Putar / Jeda",
+  "tray.next": "Berikutnya",
+  "tray.previous": "Sebelumnya",
+  "tray.overlay": "Kontrol mengambang",
+  "tray.quit": "Keluar dari Lumina"
  },
  "ms": {
   "nav.home": "Rumah",
@@ -15503,7 +15707,13 @@ export const AUTO = {
   "splash.legalTitle": "Disediakan \"seadanya\"",
   "splash.legalText": "Lihat Perihal untuk mendapatkan notis penuh sebelum digunakan.",
   "about.noticeTitle": "Notis",
-  "about.privacy": "Media anda diproses secara setempat pada peranti ini; Lumina tidak memuat naik fail media anda."
+  "about.privacy": "Media anda diproses secara setempat pada peranti ini; Lumina tidak memuat naik fail media anda.",
+  "tray.show": "Tunjukkan Lumina",
+  "tray.playPause": "Main / Jeda",
+  "tray.next": "Seterusnya",
+  "tray.previous": "Sebelumnya",
+  "tray.overlay": "Kawalan terapung",
+  "tray.quit": "Berhenti Lumina"
  },
  "ca": {
   "nav.home": "Inici",
@@ -15946,6 +16156,12 @@ export const AUTO = {
   "splash.legalTitle": "Proporcionat \"tal com està\"",
   "splash.legalText": "Consulteu Sobre per obtenir l'avís complet abans d'utilitzar-lo.",
   "about.noticeTitle": "Avís",
-  "about.privacy": "Els vostres mitjans es processen localment en aquest dispositiu; Lumina no carrega els vostres fitxers multimèdia."
+  "about.privacy": "Els vostres mitjans es processen localment en aquest dispositiu; Lumina no carrega els vostres fitxers multimèdia.",
+  "tray.show": "Mostra Lumina",
+  "tray.playPause": "Reproduir / Pausa",
+  "tray.next": "A continuació",
+  "tray.previous": "Anterior",
+  "tray.overlay": "Controls flotants",
+  "tray.quit": "Surt de Lumina"
  }
 };
