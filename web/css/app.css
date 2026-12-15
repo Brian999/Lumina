@@ -1499,3 +1499,10 @@ html[data-style="win32"] .artist-card .artist-avatar { border-radius: 0; }
 .now-playing .np-title { font-size: 21px; font-weight: 650; letter-spacing: -.3px; }
 .now-playing .np-artist { font-size: 13px; opacity: .8; }
 .now-playing .np-album { font-size: 11.5px; opacity: .65; }
+
+/* Detail artwork containers must be the containing block for the absolutely
+   positioned placeholder icon; otherwise the giant SVG escapes and intercepts
+   pointer events over detail buttons and rows. */
+.detail-art, .detail-art-sm, .pl-art { position: relative; }
+.cover .ph, .cover img { pointer-events: none; }
+.detail-art .ph, .detail-art-sm .ph { position: absolute; inset: 0; }

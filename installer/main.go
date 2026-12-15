@@ -22,7 +22,7 @@ var appPayload []byte
 
 const (
 	appName    = "Lumina"
-	appVersion = "1.1.3"
+	appVersion = "1.1.4"
 	publisher  = "Brian / 布龙"
 )
 
