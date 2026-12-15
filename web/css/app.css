@@ -1487,3 +1487,15 @@ html[data-style="win32"] .card-media .play-hover { border-radius: 0; background:
 html[data-style="win32"] .card-media .play-hover svg { fill: #000; }
 html[data-style="win32"] .card.album-card .cap .t, html[data-style="win32"] .artist-card .artist-name { color: #000; }
 html[data-style="win32"] .artist-card .artist-avatar { border-radius: 0; }
+
+/* Single-track Now Playing: keep the audio-reactive aura visible.
+   The artwork and text are intentionally translucent so they do not block
+   the visual animation behind them. */
+.now-playing .np-main { gap: 18px; }
+.now-playing .np-art-wrap { width: min(280px, 29vh); opacity: .52; }
+.now-playing .np-art { border-radius: 18px; box-shadow: 0 16px 44px rgba(0, 0, 0, .3); filter: saturate(.92) brightness(.95); }
+.now-playing .np-art-ph { border-radius: 18px; }
+.now-playing .np-info { opacity: .68; text-shadow: 0 2px 14px rgba(0, 0, 0, .42); }
+.now-playing .np-title { font-size: 21px; font-weight: 650; letter-spacing: -.3px; }
+.now-playing .np-artist { font-size: 13px; opacity: .8; }
+.now-playing .np-album { font-size: 11.5px; opacity: .65; }

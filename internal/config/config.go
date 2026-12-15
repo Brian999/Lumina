@@ -14,7 +14,7 @@ const (
 	AppName       = "Lumina"
 	legacyAppName = "PrismPlayer"
 	AppTitle      = "Lumina"
-	AppVersion    = "1.1.2" // MAJOR.MINOR.BUILD; see AGENTS.md version rules
+	AppVersion    = "1.1.3" // MAJOR.MINOR.BUILD; see AGENTS.md version rules
 )
 
 // AppBuildDate is the build date shown in About; build.ps1 injects the

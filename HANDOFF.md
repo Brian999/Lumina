@@ -107,7 +107,7 @@ UI 端到端（推荐）：
 ## 4.1.2 界面风格、启动画面与播放条状态
 
 - 界面风格：`uiStyle` 可为 `macos | ubuntu | win11 | vista | win32`（首次启动默认 win11），顶栏调色板按钮 `#btnStyle` 点击循环切换，设置 → 通用也可选择；CSS 通过 `html[data-style="..."]` 覆盖变量与关键组件样式，风格选择写入 settings.json。语言首次启动跟随系统，无法识别时回落 en。
-- 版本：当前 `V1.1.2`（`MAJOR.MINOR.BUILD`，显示前缀 V）；标题栏/窗口标题显示 `Lumina V1.1`；关于页显示完整版本 `V1.1.2` 与构建日期（`AppBuildDate`，`build.ps1` 自动注入当日日期）。每次更新 BUILD+1，功能变化 MINOR+1，大模块变化 MAJOR+1。
+- 版本：当前 `V1.1.3`（`MAJOR.MINOR.BUILD`，显示前缀 V）；标题栏/窗口标题显示 `Lumina V1.1`；关于页显示完整版本 `V1.1.3` 与构建日期（`AppBuildDate`，`build.ps1` 自动注入当日日期）。每次更新 BUILD+1，功能变化 MINOR+1，大模块变化 MAJOR+1。
 - 启动画面：`index.html` 静态 `#splash`（标识、版本、声明摘要、开发者与邮箱），`boot()` 立即 `signalReady()` 显示窗口，约 1.9s 后淡出；`DISCLAIMER.md` 与关于页声明已改为更严谨的“按现状提供 / 责任限制 / 本地处理 / 备份建议”表述。
 - 播放条禁用状态：`updatePlayerUI()` 按 `player.queue.length`、`player.entry`、`player.duration` 自动设置播放/上下一首/分享/全屏按钮 `disabled` 与进度条 `.disabled`，无媒体时呈禁用样式且不可触发。
 - 路由/专辑修复：`albumKey()` 改为 `album:<encodeURIComponent(artist)>|<encodeURIComponent(album)>`，避免 NUL 分隔符在 HTML 属性中变成 U+FFFD 导致专辑点击/播放按钮失效；歌手路由改为 `{name:"artist", artist}`，修复歌手点击无反应。
