@@ -12,6 +12,13 @@ installer/rsrc.syso
 *.tmp
 opencode-session.json
 
+# Signing secrets / local certificates
+*.pfx
+*.p12
+*.pvk
+*.key
+certs/
+
 # Local scratch / knowledge-base state
 /creepage 220V/
 
